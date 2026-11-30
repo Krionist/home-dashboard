@@ -4,8 +4,7 @@ import { ConfigService } from './config.service';
 import { HaService } from './ha.service';
 import { Background } from './background';
 import { PageComponent } from './page.component';
-import { OverdueBanner } from './overdue';
-import { LowBatteryBanner } from './low-battery';
+import { Notifications } from './overdue';
 import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
 import { EditService } from './edit.service';
@@ -13,7 +12,7 @@ import { TabletSettings } from './tablet-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, Background, OverdueBanner, LowBatteryBanner, PageComponent, WeatherAlert, TabletSettings],
+  imports: [DatePipe, Background, Notifications, PageComponent, WeatherAlert, TabletSettings],
   template: `
     @if (k?.ringing()) {
       <!-- live MJPEG straight from HA: the nginx /camera cache is minutes stale -->
@@ -46,8 +45,6 @@ import { TabletSettings } from './tablet-settings';
       </div>
       @if (settings()) { <app-tablet-settings (close)="settings.set(false)" /> }
     } @else if (cfg.config(); as c) {
-      <app-overdue [config]="c" />
-      <app-low-battery [config]="c" />
       <nav>
         <div class="seg" [style.--n]="c.pages.length" [style.--i]="tab()">
           <span class="seg-pill"></span>
@@ -72,7 +69,8 @@ import { TabletSettings } from './tablet-settings';
           }
         </div>
         @if (!ha.connected()) { <span class="err">HA offline</span> }
-        @if (!ed.on()) { <button class="edit-btn" (click)="ed.start()">✏️ Szerkesztés</button> }
+        @if (!ed.on()) { <button class="edit-btn" (click)="ed.start()" aria-label="Szerkesztés" title="Szerkesztés">✏️</button> }
+        <app-notify [config]="c" />
       </nav>
       <!-- recreated per tab so the cards replay their entrance animation -->
       @for (p of [c.pages[tab()]]; track p.name) { <app-page [page]="p" [key]="tab()" /> }
