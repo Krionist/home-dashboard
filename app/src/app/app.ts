@@ -37,12 +37,13 @@ import { TabletSettings } from './tablet-settings';
     @if (cfg.config()?.weatherAlert; as wa) { <app-weather-alert [entity]="wa.entity" [hours]="wa.hours ?? 6" /> }
     @if (tablet && cfg.config()?.tablet; as t) {
       <app-page class="tablet" [page]="t" key="tablet" />
-      <div class="night-test">
-        <button (click)="ed.start()">✏️ Szerkesztés</button>
-        <button (click)="settings.set(true)">⚙️ Beállítások</button>
-        <button (click)="k!.test.set(true)">🌙 Éjszakai óra teszt</button>
-        @if (t.doorbell) { <button (click)="k!.ring()">🔔 Csengő teszt</button> }
-      </div>
+      <nav>
+        <button (click)="ed.start()" aria-label="Szerkesztés" title="Szerkesztés">✏️</button>
+        <button (click)="settings.set(true)" aria-label="Beállítások" title="Beállítások">⚙️</button>
+        <button (click)="k!.test.set(true)" aria-label="Éjszakai óra teszt" title="Éjszakai óra teszt">🌙</button>
+        @if (t.doorbell) { <button (click)="k!.ring()" aria-label="Csengő teszt" title="Csengő teszt">📣</button> }
+        @if (cfg.config(); as c) { <app-notify [config]="c" /> }
+      </nav>
       @if (settings()) { <app-tablet-settings (close)="settings.set(false)" /> }
     } @else if (cfg.config(); as c) {
       <nav>

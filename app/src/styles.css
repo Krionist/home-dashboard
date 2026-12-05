@@ -907,7 +907,12 @@ app-notify { position: relative; display: flex; }
 a.notif-row:hover { background: #ffffff10; color: var(--fg); }
 
 /* /tablet: wall display, no nav, bigger type, no hover-only affordances */
-body.tablet { padding: 14px; }
+body.tablet { padding: 78px 14px 14px; }
+/* battery: the pill is static on the tablet, so no blur layer to recomposite and no looping bell/drop animations */
+body.tablet nav { backdrop-filter: none; background: var(--card-solid); }
+body.tablet .notif { backdrop-filter: none; background: var(--card-solid); animation: none; }
+body.tablet .card { backdrop-filter: none; animation: none; }
+body.tablet .bell.has .nav-ico { animation: none; }
 body.tablet .grid { gap: 14px; }
 body.tablet .col { gap: 14px; }
 body.tablet .clock { font-size: 72px; }
@@ -956,7 +961,6 @@ body.tablet .clockface { justify-content: center; text-align: center; }
   position: fixed; inset: 0; display: grid; place-items: center; z-index: 100; background: #000;
   color: #fff; font: 200 22vw/1 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums;
 }
-.night-test { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
 /* forecast chart: halo behind labels so lines don't cut through them, columns stay one line */
 .fc-chart text { paint-order: stroke; stroke: var(--card-solid); stroke-width: 4px; stroke-linejoin: round; font-weight: 500; }
 .fc-chart circle.hi { fill: var(--accent); } .fc-chart circle.lo { fill: #4aa8ff; }
