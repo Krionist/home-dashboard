@@ -907,7 +907,10 @@ app-notify { position: relative; display: flex; }
 a.notif-row:hover { background: #ffffff10; color: var(--fg); }
 
 /* /tablet: wall display, no nav, bigger type, no hover-only affordances */
-body.tablet { padding: 78px 14px 14px; }
+body.tablet { padding: 14px 14px 78px; }
+/* nav sits bottom-left, out of the way; notifications open upwards */
+body.tablet nav { top: auto; bottom: 14px; left: 14px; translate: none; }
+body.tablet .notif { top: auto; bottom: calc(100% + 14px); right: auto; left: -6px; transform-origin: bottom left; }
 /* battery: the pill is static on the tablet, so no blur layer to recomposite and no looping bell/drop animations */
 body.tablet nav { backdrop-filter: none; background: var(--card-solid); }
 body.tablet .notif { backdrop-filter: none; background: var(--card-solid); animation: none; }
