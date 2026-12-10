@@ -10,6 +10,7 @@ const EMOJI: Record<string, string> = {
 };
 const DAY = new Intl.DateTimeFormat('hu-HU', { weekday: 'short' });
 const W_ = 300, H = 110, PAD = 18; // daily chart viewBox
+const RW = 300, RH = 120, RB = 100; // rain chart viewBox, RB = bar baseline
 
 @Component({
   selector: 'app-forecast',
@@ -19,15 +20,22 @@ const W_ = 300, H = 110, PAD = 18; // daily chart viewBox
       @if (w().mode === 'rain') {
         @if (rain(); as r) {
           @if (!w().compact) { <div class="rain-sum">{{ r.next }}</div> }
-          <div class="rain-bars" [class.mini]="w().compact">
-            @for (b of r.bars; track b.t) {
-              <div [title]="b.mm + ' mm · ' + b.p + '%'">
-                <small class="val">{{ b.mm ? b.mm : '' }}</small>
-                <i><b [style.height.%]="b.h" [style.opacity]="0.35 + b.p / 150"></b></i>
-                <small class="muted">{{ b.label }}</small>
-              </div>
+          <svg class="fc-rain" [attr.viewBox]="'0 0 ' + RW + ' ' + RH" aria-hidden="true">
+            @for (b of r.pts; track b.t) {
+              @if (b.bh) {
+                <rect class="rb" [attr.x]="b.x - r.sw * 0.4" [attr.y]="RB - b.bh" [attr.width]="r.sw * 0.8" [attr.height]="b.bh" rx="1.5" [style.opacity]="0.35 + b.p / 150" />
+              }
+              @if (b.mm >= 0.5) { <text class="rm" [attr.x]="b.x" [attr.y]="RB - b.bh - 3">{{ b.mm }}</text> }
             }
-          </div>
+            <polyline class="rt-line" [attr.points]="r.line" />
+            @for (b of r.pts; track b.t) {
+              @if (b.label) {
+                <circle class="rt-dot" [attr.cx]="b.x" [attr.cy]="b.yT" r="1.8" />
+                <text class="rt" [attr.x]="b.x" [attr.y]="b.yT - 5">{{ b.tt }}°</text>
+                <text class="rh" [attr.x]="b.x" [attr.y]="RH - 2">{{ b.label }}</text>
+              }
+            }
+          </svg>
         } @else { <div class="muted">…</div> }
       } @else {
       @if (hourly().length) {
@@ -70,7 +78,7 @@ export class ForecastWidget {
   private readonly ha = inject(HaService);
   readonly hourly = signal<Fc[]>([]);
   readonly daily = signal<Fc[]>([]);
-  readonly W_ = W_; readonly H = H;
+  readonly W_ = W_; readonly H = H; readonly RW = RW; readonly RH = RH; readonly RB = RB;
 
   constructor() {
     const unsubs: Promise<() => void>[] = [];
@@ -106,19 +114,22 @@ export class ForecastWidget {
     };
   });
 
-  // next 24 h of precipitation: bar height = mm (2 mm/h fills it), opacity = probability
+  // next 24 h: bar height = mm (2 mm/h = 40 units), opacity = probability; orange line = temperature, labelled every 3 h
   readonly rain = computed(() => {
     const h = this.hourly();
     if (!h.length) return null;
     const first = h.find(x => (x.precipitation ?? 0) > 0);
     const total = this.round(h.reduce((a, x) => a + (x.precipitation ?? 0), 0));
+    const sw = RW / h.length, temps = h.map(x => x.temperature), min = Math.min(...temps), span = Math.max(...temps) - min || 1;
+    const pts = h.map((x, i) => ({
+      t: x.datetime, x: (i + 0.5) * sw, yT: 22 + (1 - (x.temperature - min) / span) * 60, tt: this.int(x.temperature),
+      mm: this.round(x.precipitation ?? 0), p: x.precipitation_probability ?? (x.precipitation ? 100 : 0),
+      bh: x.precipitation ? Math.max(3, Math.min(40, (x.precipitation / 2) * 40)) : 0,
+      label: i % 3 === 0 ? this.hour(x) : '',
+    }));
     return {
       next: !first ? 'Nem várható eső 24 órán belül' : first === h[0] ? `Most esik · ${total} mm 24 órán belül` : `Eső várható ${this.hour(first)}-tól · ${total} mm`,
-      bars: h.map((x, i) => ({
-        t: x.datetime, mm: this.round(x.precipitation ?? 0), p: x.precipitation_probability ?? (x.precipitation ? 100 : 0),
-        h: x.precipitation ? Math.max(6, Math.min(100, (x.precipitation / 2) * 100)) : 0,
-        label: i % 3 === 0 ? this.hour(x) : '',
-      })),
+      sw, pts, line: pts.map(p => `${p.x},${p.yT}`).join(' '),
     };
   });
 

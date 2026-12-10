@@ -964,11 +964,14 @@ body.tablet .clockface { justify-content: center; text-align: center; }
 
 /* forecast mode: rain */
 .rain-sum { font-size: 15px; margin-bottom: 12px; }
-.rain-bars { display: flex; gap: 2px; align-items: stretch; }
-.rain-bars > div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
-.rain-bars small { font: 9px var(--mono); height: 12px; white-space: nowrap; }
-.rain-bars i { width: 100%; height: 70px; display: flex; align-items: flex-end; border-radius: 3px; background: #ffffff08; }
-.rain-bars i b { width: 100%; border-radius: 3px; background: #4aa8ff; transition: height .6s; }
+.fc-rain { width: 100%; height: auto; display: block; }
+.fc-rain .rb { fill: #4aa8ff; }
+.fc-rain .rt-line { fill: none; stroke: #f0a640; stroke-width: 1.5; stroke-linejoin: round; }
+.fc-rain .rt-dot { fill: #f0a640; }
+.fc-rain text { font: 8px var(--mono); text-anchor: middle; }
+.fc-rain .rt { fill: #f0a640; font-weight: 600; }
+.fc-rain .rm { fill: #4aa8ff; font-size: 7px; }
+.fc-rain .rh { fill: var(--muted); }
 
 /* /tablet after 23:00: nothing but a dim clock on pure black (AMOLED pixels off) */
 .night-clock {
@@ -1035,7 +1038,6 @@ body.tablet .wx-a { font-size: 22px; } body.tablet .wx-a span { font-size: 38px;
 .aqi-mini { display: flex; align-items: center; gap: 12px; }
 .aqi-mini .aqi-scale { flex: 1; margin: 0; }
 .aqi-mini > .val { font-size: 18px; }
-.rain-bars.mini i { height: 34px; }
 .tc-legend.mini { margin-top: 8px; }
 .tc-legend.mini > div { flex-direction: row; gap: 6px; }
 .tc-legend.mini i { display: none; }
