@@ -9,7 +9,7 @@ const VW = 300, VH = 110, HOURS = 24;
 const ICONS: [RegExp, string][] = [[/outside|outdoor|kint|kül|szonda|probe/i, '🌳'], [/garage|garázs/i, '🚗'], [/server|szerver/i, '🖥️'], [/indoor|benti|szoba|nappali|living/i, '🏠']];
 const iconFor = (s: string) => ICONS.find(([re]) => re.test(s))?.[1] ?? '🌡️';
 
-// several sensors' last 24 h, current values underneath. One shared scale, or (compact) one scale per line so each trend is readable
+// several sensors' last 24 h on one shared scale, current values underneath
 @Component({
   selector: 'app-temp-chart',
   template: `
@@ -20,7 +20,7 @@ const iconFor = (s: string) => ICONS.find(([re]) => re.test(s))?.[1] ?? '🌡️
           @for (g of c.grid; track g.y) { <line class="tc-grid" x1="0" [attr.y1]="g.y" [attr.x2]="VW" [attr.y2]="g.y" /> }
           @for (l of c.lines; track l.id) { <polyline [attr.points]="l.pts" [attr.stroke]="l.color" /> }
         </svg>
-        <div class="tc-axis muted"><span>24 ó@if (!c.own) { · {{ c.min }}–{{ c.max }}° }</span><span>most</span></div>
+        <div class="tc-axis muted"><span>{{ c.max }}°</span><span>{{ c.min }}°</span></div>
       }
       <div class="tc-legend" [class.mini]="w().compact">
         @for (n of now(); track n.id) {
@@ -71,20 +71,14 @@ export class TempChartWidget {
       pts: (h[id] ?? []).map(p => [Math.max(p.lu, t0), Number(p.s)] as const).filter(p => Number.isFinite(p[1])),
     })).filter(s => s.pts.length); // one point is enough, the line is extended to now
     if (!series.length) return null;
-    const scale = (ys: number[]) => {
-      const min = Math.floor(Math.min(...ys)), max = Math.ceil(Math.max(...ys)), span = max - min || 1;
-      return { min, max, span, y: (v: number) => (VH - 4 - ((v - min) / span) * (VH - 8)).toFixed(1) };
-    };
-    const all = scale(series.flatMap(s => s.pts.map(p => p[1])));
-    const own = !!this.w().compact; // ponytail: per-line scale hides absolute differences, the legend carries the values
+    const ys = series.flatMap(s => s.pts.map(p => p[1]));
+    const min = Math.floor(Math.min(...ys)), max = Math.ceil(Math.max(...ys)), span = max - min || 1;
+    const y = (v: number) => (VH - 4 - ((v - min) / span) * (VH - 8)).toFixed(1);
     const x = (t: number) => (((t - t0) / (HOURS * 3600)) * VW).toFixed(1);
     return {
-      min: all.min, max: all.max, own,
-      grid: [0, 0.5, 1].map(f => ({ y: all.y(all.min + f * all.span) })),
-      lines: series.map(s => {
-        const sc = own ? scale(s.pts.map(p => p[1])) : all;
-        return { id: s.id, color: s.color, pts: [...s.pts, [Date.now() / 1000, s.pts.at(-1)![1]]].map(p => `${x(p[0])},${sc.y(p[1])}`).join(' ') };
-      }),
+      min, max,
+      grid: [0, 0.5, 1].map(f => ({ y: y(min + f * span) })),
+      lines: series.map(s => ({ id: s.id, color: s.color, pts: [...s.pts, [Date.now() / 1000, s.pts.at(-1)![1]]].map(p => `${x(p[0])},${y(p[1])}`).join(' ') })),
     };
   });
 
