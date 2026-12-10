@@ -1102,3 +1102,6 @@ body.tablet .big-date { font-size: max(18px, 6cqw); }
 body.tablet .big-wx { font-size: max(16px, 4.5cqw); }
 /* collapsed tablet pill: only the toggle, and the bell when there is something to show */
 body.tablet nav.min > button:not(:first-child), body.tablet nav.min .bell:not(.has) { display: none; }
+/* temp-chart: scale values on the gridlines (HTML, because the svg is stretched) */
+.tc-wrap { position: relative; }
+.tc-y { position: absolute; left: 2px; translate: 0 -100%; font: 11px var(--mono); color: var(--muted); background: var(--card-solid); padding: 0 3px; border-radius: 3px; pointer-events: none; }

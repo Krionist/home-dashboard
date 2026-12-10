@@ -16,11 +16,14 @@ const iconFor = (s: string) => ICONS.find(([re]) => re.test(s))?.[1] ?? '🌡️
     <section class="card">
       <h2>{{ w().title }}</h2>
       @if (chart(); as c) {
-        <svg class="tc-chart" [attr.viewBox]="'0 0 ' + VW + ' ' + VH" preserveAspectRatio="none" aria-hidden="true">
-          @for (g of c.grid; track g.y) { <line class="tc-grid" x1="0" [attr.y1]="g.y" [attr.x2]="VW" [attr.y2]="g.y" /> }
-          @for (l of c.lines; track l.id) { <polyline [attr.points]="l.pts" [attr.stroke]="l.color" /> }
-        </svg>
-        <div class="tc-axis muted"><span>{{ c.max }}°</span><span>{{ c.min }}°</span></div>
+        <div class="tc-wrap">
+          <svg class="tc-chart" [attr.viewBox]="'0 0 ' + VW + ' ' + VH" preserveAspectRatio="none" aria-hidden="true">
+            @for (g of c.grid; track g.y) { <line class="tc-grid" x1="0" [attr.y1]="g.y" [attr.x2]="VW" [attr.y2]="g.y" /> }
+            @for (l of c.lines; track l.id) { <polyline [attr.points]="l.pts" [attr.stroke]="l.color" /> }
+          </svg>
+          @for (g of c.grid; track g.y) { <span class="tc-y" [style.top.%]="(+g.y / VH) * 100">{{ g.v }}°</span> }
+        </div>
+        <div class="tc-axis muted"><span>24 órája</span><span>most</span></div>
       }
       <div class="tc-legend" [class.mini]="w().compact">
         @for (n of now(); track n.id) {
@@ -77,7 +80,7 @@ export class TempChartWidget {
     const x = (t: number) => (((t - t0) / (HOURS * 3600)) * VW).toFixed(1);
     return {
       min, max,
-      grid: [0, 0.5, 1].map(f => ({ y: y(min + f * span) })),
+      grid: [0, 0.5, 1].map(f => ({ y: y(min + f * span), v: (min + f * span).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) })),
       lines: series.map(s => ({ id: s.id, color: s.color, pts: [...s.pts, [Date.now() / 1000, s.pts.at(-1)![1]]].map(p => `${x(p[0])},${y(p[1])}`).join(' ') })),
     };
   });
