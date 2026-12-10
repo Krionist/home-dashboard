@@ -8,7 +8,7 @@ interface TodoResp { response: Record<string, { items: TodoItem[] }> }
 interface Hit { summary: string; url?: string }
 
 // bell in the floating nav: todo items (Vikunja) due today or late + phones/watches under 25%, in a drop-down.
-// Opens by itself the first time something shows up; tapping a task opens its todo source's url.
+// Opens only when the bell is tapped; tapping a task opens its todo source's url.
 @Component({
   selector: 'app-notify',
   host: { '(document:click)': 'outside($event)' },
@@ -41,14 +41,10 @@ export class Notifications {
     return lowBattery(devices, this.ha.entities());
   });
   readonly count = computed(() => this.hits().length + this.bat().length);
-  private shown = false;
 
   constructor() {
     effect(() => {
       if (this.ha.connected()) untracked(() => this.load());
-    });
-    effect(() => {
-      if (this.count() && !this.shown) { this.shown = true; untracked(() => this.open.set(true)); }
     });
     const id = setInterval(() => this.ha.connected() && this.load(), 30 * 60_000);
     inject(DestroyRef).onDestroy(() => clearInterval(id));
