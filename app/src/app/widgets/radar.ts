@@ -17,7 +17,7 @@ export function tileOf(lat: number, lon: number, z: number) {
   template: `
     <section class="card">
       <h2>{{ w().title }} @if (frame(); as f) { <small class="radar-time">{{ f.time * 1000 | date: 'HH:mm' }}</small> }</h2>
-      <div class="radar" [style.height.px]="w().height ?? (tablet ? 220 : 360)">
+      <div class="radar" [style.height.px]="tablet ? 200 : (w().height ?? 360)">
         <div class="radar-grid" [style.left]="'calc(50% - ' + pos().x + 'px)'" [style.top]="'calc(50% - ' + pos().y + 'px)'">
           @for (t of tiles(); track $index) {
             <div><img [src]="BASE + t.z + '/' + t.y + '/' + t.x" alt="" />
