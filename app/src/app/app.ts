@@ -37,7 +37,8 @@ import { TabletSettings } from './tablet-settings';
     @if (cfg.config()?.weatherAlert; as wa) { <app-weather-alert [entity]="wa.entity" [hours]="wa.hours ?? 6" /> }
     @if (tablet && cfg.config()?.tablet; as t) {
       <app-page class="tablet" [page]="t" key="tablet" />
-      <nav>
+      <nav [class.min]="!navOpen()">
+        <button (click)="navOpen.set(!navOpen())" [attr.aria-label]="navOpen() ? 'Menü bezár' : 'Menü'">{{ navOpen() ? '✕' : '☰' }}</button>
         <button (click)="ed.start()" aria-label="Szerkesztés" title="Szerkesztés">✏️</button>
         <button (click)="settings.set(true)" aria-label="Beállítások" title="Beállítások">⚙️</button>
         <button (click)="k!.test.set(true)" aria-label="Éjszakai óra teszt" title="Éjszakai óra teszt">🌙</button>
@@ -86,6 +87,7 @@ export class App {
   readonly ed = inject(EditService);
   readonly tab = signal(0);
   readonly settings = signal(false);
+  readonly navOpen = signal(false); // tablet pill starts collapsed: just ☰ and, if any, the bell with its red count
   readonly tablet = location.pathname.startsWith('/tablet');
   readonly k = this.tablet ? kiosk(() => this.cfg.config()?.tablet?.brightness, () => this.cfg.config()?.tablet?.doorbell) : undefined;
   readonly doorbellSrc = computed(() => {
@@ -100,6 +102,8 @@ export class App {
   constructor() {
     if (this.tablet) {
       document.body.classList.add('tablet');
+      // double-tap on empty space reloads the page (taps on controls are ignored)
+      document.addEventListener('dblclick', e => { if (!(e.target as Element).closest('button, a, input, .tset-bg, .notif')) location.reload(); });
       effect(() => document.body.classList.toggle('eco', this.eco()));
     }
     this.cfg.load().then(() => {

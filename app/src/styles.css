@@ -920,6 +920,17 @@ body.tablet .grid { gap: 14px; }
 body.tablet .col { gap: 14px; }
 body.tablet .clock { font-size: 72px; }
 body.tablet .clockface { justify-content: center; text-align: center; }
+/* 7" screen: keep the columns (no single-column collapse), tighter spacing and type */
+@media (max-width: 1100px) {
+  body.tablet { padding: 8px 8px 64px; font-size: 14px; }
+  body.tablet .grid { grid-template-columns: var(--cols); gap: 8px; }
+  body.tablet .col { gap: 8px; }
+  body.tablet .col.main { order: 0; }
+  body.tablet .card { padding: 10px 12px; border-radius: 14px; }
+  body.tablet .clock { font-size: 52px; }
+  body.tablet nav { bottom: 8px; left: 8px; }
+  body.tablet .wx-a { font-size: 18px; } body.tablet .wx-a span { font-size: 28px; }
+}
 
 /* forecast widget */
 .fc-hours { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, 1fr); overflow-x: auto; gap: 4px; text-align: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
@@ -1084,3 +1095,9 @@ body.eco .card { background: var(--card-solid); }
 .radar-grid .rain { position: absolute; inset: 0; opacity: .7; }
 .radar-pin { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--accent); border: 2px solid #000; }
 .radar-time { color: var(--muted); font: 11px var(--mono); margin-left: 8px; }
+/* /tablet: bigger time and date, readable from across the room */
+body.tablet .big-time { font-size: 34cqw; }
+body.tablet .big-date { font-size: max(18px, 6cqw); }
+body.tablet .big-wx { font-size: max(16px, 4.5cqw); }
+/* collapsed tablet pill: only the toggle, and the bell when there is something to show */
+body.tablet nav.min > button:not(:first-child), body.tablet nav.min .bell:not(.has) { display: none; }
