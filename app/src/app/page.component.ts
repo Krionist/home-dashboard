@@ -23,6 +23,7 @@ import { NetworkWidget } from './widgets/network';
 import { PiholeWidget } from './widgets/pihole';
 import { PowerWidget } from './widgets/power';
 import { PurifierWidget } from './widgets/purifier';
+import { WasherWidget } from './widgets/washer';
 import { RssWidget } from './widgets/rss';
 import { SearchWidget } from './widgets/search';
 import { TorrentWidget } from './widgets/torrent';
@@ -36,7 +37,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 @Component({
   selector: 'app-page',
   imports: [BookmarksWidget, CalendarWidget, CameraWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget,
-    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, WaqiWidget, WidgetIcon],
+    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, WaqiWidget, WasherWidget, WidgetIcon],
   template: `
     <div class="grid" [style.--cols]="cols()">
       @for (col of page().columns; track $index; let ci = $index) {
@@ -78,6 +79,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
               @case ('pihole') { <app-pihole [w]="$any(w)" /> }
               @case ('torrent') { <app-torrent [w]="$any(w)" /> }
               @case ('purifier') { <app-purifier [w]="$any(w)" /> }
+              @case ('washer') { <app-washer [w]="$any(w)" /> }
               @case ('ups') { <app-ups [w]="$any(w)" /> }
               @case ('power') { <app-power [w]="$any(w)" /> }
               @case ('ha-button') { <app-ha-button [w]="$any(w)" /> }

@@ -911,6 +911,18 @@
               "fan": "fan.zhimi_cpa4_2d86_switch_status",
               "pm25": "sensor.zhimi_cpa4_2d86_pm25_density",
               "filter": "sensor.zhimi_cpa4_2d86_filter_life_level"
+            },
+            {
+              "type": "washer",
+              "title": "Mosógép",
+              "status": "sensor.mosoda_mosogep_machine_status",
+              "program": "sensor.mosoda_mosogep_selected_program",
+              "remaining": "sensor.mosoda_mosogep_remaining_time_of_selected_program",
+              "total": "sensor.mosoda_mosogep_selected_program_total_time",
+              "door": "sensor.mosoda_mosogep_door_status",
+              "start": "button.mosoda_mosogep_start",
+              "pause": "button.mosoda_mosogep_pause",
+              "stop": "button.mosoda_mosogep_stop"
             }
           ]
         },

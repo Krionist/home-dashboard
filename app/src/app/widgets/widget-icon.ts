@@ -22,6 +22,7 @@ export const HAS_ART = ['rss', 'camera', 'calendar', 'search', 'clock-weather', 
         @case ('pihole') { <path d="M5 7h22l-8 10v8l-6 2V17z" /><circle class="drop" cx="16" cy="3" r="1.2" /> }
         @case ('torrent') { <path class="arrow" d="M16 5v15M10 14l6 6 6-6" /><path d="M7 26h18" /> }
         @case ('purifier') { <rect x="8" y="4" width="16" height="24" rx="6" /><g class="fan"><circle cx="16" cy="14" r="5" /><path d="M16 14v-5M16 14l4.3 2.5M16 14l-4.3 2.5" /></g><path d="M12 24h8" /> }
+        @case ('washer') { <rect x="6" y="3" width="20" height="26" rx="3" /><circle cx="16" cy="18" r="6.5" /><path class="drum" d="M11 18q2.5 -3 5 0t5 0" /><path d="M10 7h3" /> }
         @case ('ups') { <rect x="5" y="9" width="20" height="14" rx="2.5" /><path d="M25 13.5h2v5h-2" /><path class="bolt" d="M16 11l-4 6h4l-2 5 6-7h-4l2-4z" /> }
         @case ('power') { <path d="M11 4v6M21 4v6" /><path d="M8 10h16v5a8 8 0 0 1-16 0z" /><path class="cord" d="M16 23v5" /> }
         @case ('devices') { <rect x="9" y="3" width="14" height="26" rx="3" /><path d="M14 6h4" /><rect class="lvl" x="12" y="10" width="8" height="15" rx="1" /> }

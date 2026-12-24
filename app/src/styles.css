@@ -696,6 +696,21 @@ button:hover .nav-ico.services .gear { transform: rotate(60deg); }
 .pu-modes button { font: 10.5px var(--mono); letter-spacing: .04em; padding: 4px 10px; border-radius: 20px; border: 1px solid var(--line-hi); background: transparent; color: var(--muted); }
 .pu-modes button.on { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
 
+/* washer */
+.wa-scene { display: block; width: 100%; height: auto; }
+.wa-scene .body { fill: #15171b; stroke: var(--line-hi); stroke-width: 1.4; }
+.wa-scene .panel { fill: #6b6f78; stroke: #6b6f78; stroke-width: 1.4; }
+.wa-scene .ring { fill: none; stroke: var(--line-hi); stroke-width: 4; }
+.wa-scene .water { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
+.wa-scene .drum { transform-origin: 130px 64px; }
+.wa-scene.run .drum { animation: spin 3s linear infinite; }
+.wa-scene.run .ring { stroke: var(--accent); }
+.wa-scene.off { opacity: .5; }
+.wa-bar { height: 3px; margin-top: 10px; border-radius: 3px; background: #ffffff12; overflow: hidden; }
+.wa-bar i { display: block; height: 100%; background: var(--accent); transition: width 1s; }
+.pu-modes button:disabled { opacity: .35; }
+.i-washer .drum { animation: ico-sway .8s ease-in-out infinite alternate; }
+
 /* ups */
 .flag.on.bad-flag { background: var(--bad); }
 .ups-scene { display: block; width: 100%; height: auto; overflow: visible; }

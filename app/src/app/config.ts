@@ -24,6 +24,7 @@ export type Widget = { compact?: boolean; url?: string } & (
   | { type: 'pihole'; title: string; switch: string; status: string; domains: string; ads: string; percent: string }
   | { type: 'torrent'; title: string; status: string; active: string; down: string; up: string; alt?: string }
   | { type: 'purifier'; title: string; fan: string; pm25: string; filter: string }
+  | { type: 'washer'; title: string; status: string; program: string; remaining: string; total: string; door: string; start: string; pause: string; stop: string }
   | { type: 'ups'; title: string; status: string; charge: string; load: string; input: string; output: string }
   | { type: 'power'; title: string; switch: string; power: string; current: string; voltage: string; energy: string }
   | { type: 'ha-button'; title?: string; url?: string } // url defaults to haUrl
@@ -46,7 +47,7 @@ export interface Page { name: string; columns: Column[] }
 // weatherAlert: pop-up for storms/hail/downpour/strong wind in the next `hours` of the weather entity's hourly forecast
 export interface Config { haUrl: string; pages: Page[]; weatherAlert?: { entity: string; hours?: number }; tablet?: Page & { brightness?: Brightness; doorbell?: Doorbell } }
 
-const TYPES = ['clock-weather', 'search', 'bookmarks', 'monitor', 'iframe', 'radar', 'rss', 'ha-entities', 'calendar', 'longhorn', 'linkwarden', 'waqi', 'camera', 'climate', 'servers', 'pihole', 'torrent', 'purifier', 'ups', 'power', 'ha-button', 'devices', 'network', 'sparky', 'k8s', 'jellyfin', 'lubelogger', 'forecast', 'temp-chart', 'todo-due'];
+const TYPES = ['clock-weather', 'search', 'bookmarks', 'monitor', 'iframe', 'radar', 'rss', 'ha-entities', 'calendar', 'longhorn', 'linkwarden', 'waqi', 'camera', 'climate', 'servers', 'pihole', 'torrent', 'purifier', 'washer', 'ups', 'power', 'ha-button', 'devices', 'network', 'sparky', 'k8s', 'jellyfin', 'lubelogger', 'forecast', 'temp-chart', 'todo-due'];
 
 export const isWidget = (w: unknown): w is Widget => TYPES.includes((w as Widget)?.type);
 
