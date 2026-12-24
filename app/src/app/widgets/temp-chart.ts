@@ -19,6 +19,7 @@ const iconFor = (s: string) => ICONS.find(([re]) => re.test(s))?.[1] ?? '🌡️
         <div class="tc-wrap">
           <svg class="tc-chart" [attr.viewBox]="'0 0 ' + VW + ' ' + VH" preserveAspectRatio="none" aria-hidden="true">
             @for (g of c.grid; track g.y) { <line class="tc-grid" x1="0" [attr.y1]="g.y" [attr.x2]="VW" [attr.y2]="g.y" /> }
+            @if (c.zero; as z) { <line class="tc-zero" x1="0" [attr.y1]="z" [attr.x2]="VW" [attr.y2]="z" /> }
             @for (l of c.lines; track l.id) { <polyline [attr.points]="l.pts" [attr.stroke]="l.color" /> }
           </svg>
           @for (g of c.grid; track g.y) { <span class="tc-y" [style.top.%]="(+g.y / VH) * 100">{{ g.v }}°</span> }
@@ -79,7 +80,7 @@ export class TempChartWidget {
     const y = (v: number) => (VH - 4 - ((v - min) / span) * (VH - 8)).toFixed(1);
     const x = (t: number) => (((t - t0) / (HOURS * 3600)) * VW).toFixed(1);
     return {
-      min, max,
+      min, max, zero: min < 0 && max > 0 ? y(0) : null, // freezing line, only when the range crosses it
       grid: [0, 0.5, 1].map(f => ({ y: y(min + f * span), v: (min + f * span).toLocaleString('hu-HU', { maximumFractionDigits: 1 }) })),
       lines: series.map(s => ({ id: s.id, color: s.color, pts: [...s.pts, [Date.now() / 1000, s.pts.at(-1)![1]]].map(p => `${x(p[0])},${y(p[1])}`).join(' ') })),
     };
