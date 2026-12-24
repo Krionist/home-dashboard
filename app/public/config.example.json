@@ -922,7 +922,16 @@
               "door": "sensor.mosoda_mosogep_door_status",
               "start": "button.mosoda_mosogep_start",
               "pause": "button.mosoda_mosogep_pause",
-              "stop": "button.mosoda_mosogep_stop"
+              "stop": "button.mosoda_mosogep_stop",
+              "error": "sensor.mosoda_mosogep_error_code",
+              "phase": "sensor.mosoda_mosogep_current_program_phase",
+              "detergent": "binary_sensor.mosoda_mosogep_detergent_state",
+              "softener": "binary_sensor.mosoda_mosogep_softener_state",
+              "energy": "sensor.mosoda_mosogep_electricity_consumption",
+              "water": "sensor.mosoda_mosogep_water_consumption",
+              "dailyEnergy": "sensor.mosoda_mosogep_daily_energy",
+              "dailyWater": "sensor.mosoda_mosogep_daily_water_consumption",
+              "estimate": "sensor.mosoda_mosogep_energy_estimate"
             }
           ]
         },

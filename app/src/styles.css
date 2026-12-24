@@ -698,14 +698,34 @@ button:hover .nav-ico.services .gear { transform: rotate(60deg); }
 
 /* washer */
 .wa-scene { display: block; width: 100%; height: auto; }
-.wa-scene .body { fill: #15171b; stroke: var(--line-hi); stroke-width: 1.4; }
-.wa-scene .panel { fill: #6b6f78; stroke: #6b6f78; stroke-width: 1.4; }
-.wa-scene .ring { fill: none; stroke: var(--line-hi); stroke-width: 4; }
-.wa-scene .water { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
-.wa-scene .drum { transform-origin: 130px 64px; }
-.wa-scene.run .drum { animation: spin 3s linear infinite; }
-.wa-scene.run .ring { stroke: var(--accent); }
+.wa-scene .foot { fill: #3a3d44; }
+.wa-scene .body { fill: #1b1d22; stroke: var(--line-hi); stroke-width: 1.4; }
+.wa-scene .sep { stroke: var(--line-hi); stroke-width: 1; }
+.wa-scene .knob { fill: #23262c; stroke: #8a8f99; stroke-width: 1.3; }
+.wa-scene .tick { stroke: #8a8f99; stroke-width: 1.3; stroke-linecap: round; }
+.wa-scene .disp { fill: #0d1014; stroke: #3a3d44; }
+.wa-scene .seg7 { fill: none; stroke: #6b6f78; stroke-width: 1.6; stroke-linecap: round; }
+.wa-scene .led { fill: #3a3d44; } .wa-scene .l2 { fill: #3a3d44; }
+.wa-scene .hinge { stroke: #6b6f78; stroke-width: 2.5; stroke-linecap: round; }
+.wa-scene .door { fill: #14161a; stroke: #8a8f99; stroke-width: 5; }
+.wa-scene .glass { fill: #0c141c; }
+.wa-scene .water { fill: color-mix(in srgb, #4aa8ff 50%, transparent); }
+.wa-scene .vane { fill: none; stroke: #6b6f78; stroke-width: 2.4; stroke-linecap: round; }
+.wa-scene .cloth { fill: color-mix(in srgb, var(--accent) 70%, transparent); }
+.wa-scene .shine { fill: none; stroke: #ffffff40; stroke-width: 2; stroke-linecap: round; }
+.wa-scene .handle { fill: none; stroke: #8a8f99; stroke-width: 3; stroke-linecap: round; }
+.wa-scene .spin { transform-origin: 130px 67px; }
+.wa-scene.run .spin { animation: spin 4s linear infinite; }
+.wa-scene.run .wave { animation: wa-wave 1.6s linear infinite; }
+.wa-scene.run .door { stroke: var(--accent); }
+.wa-scene.run .led { fill: var(--ok); animation: breathe-o 1.2s ease-in-out infinite; }
+.wa-scene.run .seg7 { stroke: var(--accent); }
 .wa-scene.off { opacity: .5; }
+@keyframes wa-wave { to { transform: translateX(-40px); } }
+.wa-alert { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; font: 11px var(--mono); letter-spacing: .04em; border: 1px solid; }
+.wa-alert.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+.wa-alert.warn { color: var(--warn); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.wa-use b { font-size: 12.5px; }
 .wa-bar { height: 3px; margin-top: 10px; border-radius: 3px; background: #ffffff12; overflow: hidden; }
 .wa-bar i { display: block; height: 100%; background: var(--accent); transition: width 1s; }
 .pu-modes button:disabled { opacity: .35; }
