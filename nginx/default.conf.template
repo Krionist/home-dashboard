@@ -60,8 +60,23 @@ server {
     proxy_pass http://sparkyfitness-server.sparky.svc.cluster.local:3010/;
   }
   location /lubelogger/ {
-    limit_except GET { deny all; }  # LubeLogger runs with auth off: read-only from here
+    limit_except GET { deny all; }  # LubeLogger runs with auth off: read-only from here, except the writes below
     proxy_pass http://lubelogger-service.lubelogger.svc.cluster.local:8080/;
+  }
+  # adding records and closing reminders need a token HA accepts, same as saving config.json
+  location ~ ^/lubelogger/api/vehicle/((service|repair|upgrade|gas|tax|odometer)records/add|reminders/(update|delete))$ {
+    limit_except POST PUT DELETE { deny all; }
+    auth_request /ha-auth;
+    client_max_body_size 16k;
+    proxy_set_header Authorization "";  # the HA token stays here
+    rewrite ^/lubelogger(/.*)$ $1 break;
+    proxy_pass http://lubelogger-service.lubelogger.svc.cluster.local:8080;
+  }
+  location = /ha-auth {
+    internal;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_pass http://127.0.0.1:8082;
   }
   # Kubernetes API, read-only ServiceAccount (deploy/home-dashboard.yaml); only these three lists are reachable
   location = /k8s/nodes {

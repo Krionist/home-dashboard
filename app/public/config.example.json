@@ -998,6 +998,20 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Autó",
+      "columns": [
+        {
+          "size": "full",
+          "widgets": [
+            {
+              "type": "car",
+              "title": "Autó"
+            }
+          ]
+        }
+      ]
     }
   ],
   "tablet": {

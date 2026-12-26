@@ -4,6 +4,7 @@ import { Page, Widget } from './config';
 import { BookmarksWidget } from './widgets/bookmarks';
 import { CalendarWidget } from './widgets/calendar';
 import { CameraWidget } from './widgets/camera';
+import { CarWidget } from './widgets/car';
 import { ClimateWidget } from './widgets/climate';
 import { ClockWeatherWidget } from './widgets/clock-weather';
 import { ForecastWidget } from './widgets/forecast';
@@ -37,7 +38,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 
 @Component({
   selector: 'app-page',
-  imports: [BookmarksWidget, CalendarWidget, CameraWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
+  imports: [BookmarksWidget, CalendarWidget, CameraWidget, CarWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
     LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, WaqiWidget, WasherWidget, WidgetIcon],
   template: `
     <div class="grid" [style.--cols]="cols()">
@@ -98,6 +99,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
               @case ('k8s') { <app-k8s [w]="$any(w)" /> }
               @case ('jellyfin') { <app-jellyfin [w]="$any(w)" /> }
               @case ('lubelogger') { <app-lubelogger [w]="$any(w)" /> }
+              @case ('car') { <app-car [w]="$any(w)" /> }
               @case ('network') { <app-network [w]="$any(w)" /> }
             }
             @if (!HAS_ART.includes(w.type)) { <app-widget-icon [type]="w.type" /> }

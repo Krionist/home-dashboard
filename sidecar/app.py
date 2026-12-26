@@ -1,7 +1,8 @@
 """Reddit listing proxy. Reddit blocks plain clients by TLS fingerprint, so this impersonates Firefox
 and uses the guest-token flow (same trick as Glance's reddit widget). GET /r/<sub> -> [{title, link, date}]
 GET /up?url=http://x.lan/ -> 200/503: server-side status check for sites the browser can't probe (CORP same-origin)
-GET/PUT /config.json: the dashboard config on the PVC (seeded from the ConfigMap once); PUT needs a valid HA bearer token"""
+GET/PUT /config.json: the dashboard config on the PVC (seeded from the ConfigMap once); PUT needs a valid HA bearer token
+GET /ha-auth -> 200/401: the same token check for nginx auth_request (LubeLogger record adds)"""
 import html
 import json
 import os
@@ -147,6 +148,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, json.load(f))
             except (ValueError, OSError) as e:
                 return self.reply(500, {'error': str(e)})
+        if self.path == '/ha-auth':
+            ok = ha_ok(self.headers.get('Authorization', ''))
+            return self.reply(200 if ok else 401, {'ok': ok})
         if self.path.startswith('/up?'):
             url = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get('url', [''])[0]
             if not allowed(url):

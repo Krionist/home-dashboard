@@ -35,12 +35,13 @@ Everything on the page comes from one `config.json`: tabs, columns and widgets. 
 | `k8s` | Kubernetes nodes (CPU, RAM, pod count) and unhealthy pods, via a read-only ServiceAccount |
 | `jellyfin` | What is playing on Jellyfin right now, with progress |
 | `lubelogger` | LubeLogger reminders per car, most urgent first, and the odometer |
+| `car` | LubeLogger car: figure with the licence plate, km and cost metrics, quick odometer entry, reminders that can be closed, all records in one filterable list, and a form to add one (writes need the HA login) |
 
 Any widget can take `"url"`: tapping it outside its own buttons opens that page.
 
 ## Editing
 
-✏️ (nav, or the button under the tablet page) turns on edit mode: move (↑↓←→) or remove (✕) widgets, and add one per column, either a copy of any widget already in the config or raw JSON. Saving PUTs `config.json` to the sidecar, which accepts it only with a token Home Assistant accepts and writes it to the Longhorn PVC (previous version kept as `config.json.bak`). The ConfigMap only seeds the PVC on first start.
+✏️ (nav, or the button under the tablet page) turns on edit mode: move (↑↓←→) or remove (✕) widgets, and add one per column, either a copy of any widget already in the config or raw JSON. The bar at the bottom renames, reorders, deletes and adds tabs (a new tab picks its column layout). Saving PUTs `config.json` to the sidecar, which accepts it only with a token Home Assistant accepts and writes it to the Longhorn PVC (previous version kept as `config.json.bak`). The ConfigMap only seeds the PVC on first start.
 
 ## Tablet (`/tablet`)
 

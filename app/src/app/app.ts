@@ -7,7 +7,7 @@ import { PageComponent } from './page.component';
 import { Notifications } from './overdue';
 import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
-import { EditService } from './edit.service';
+import { EditService, LAYOUTS } from './edit.service';
 import { TabletSettings } from './tablet-settings';
 
 @Component({
@@ -29,6 +29,18 @@ import { TabletSettings } from './tablet-settings';
     @if (ed.on()) {
       <div class="edit-bar">
         <span>Szerkesztés</span>
+        @if (!tablet && cfg.config(); as c) {
+          <div class="tab-edit">
+            <input #name [value]="c.pages[tab()].name" (change)="ed.renamePage(tab(), name.value); name.value = cfg.config()!.pages[tab()].name" (keydown.enter)="name.blur()" aria-label="Tab neve" title="Tab neve" />
+            <button [disabled]="tab() === 0" (click)="sel.set(ed.movePage(tab(), -1))" aria-label="Tab balra" title="Tab balra">←</button>
+            <button [disabled]="tab() === c.pages.length - 1" (click)="sel.set(ed.movePage(tab(), 1))" aria-label="Tab jobbra" title="Tab jobbra">→</button>
+            <button class="del" [disabled]="c.pages.length < 2" (click)="ed.removePage(tab())" aria-label="Tab törlése" title="Tab törlése">✕</button>
+            <select #lay (change)="sel.set(ed.addPage(LAYOUTS[+lay.value].sizes)); lay.value = ''" aria-label="Új tab" title="Új tab, oszlopkiosztással">
+              <option value="">＋ Új tab</option>
+              @for (l of LAYOUTS; track l.label) { <option [value]="$index">{{ l.label }}</option> }
+            </select>
+          </div>
+        }
         @if (ed.error()) { <span class="err">{{ ed.error() }}</span> }
         <button class="on" [disabled]="ed.busy()" (click)="ed.save()">Mentés</button>
         <button [disabled]="ed.busy()" (click)="ed.cancel()">Mégse</button>
@@ -51,7 +63,7 @@ import { TabletSettings } from './tablet-settings';
         <div class="seg" [style.--n]="c.pages.length" [style.--i]="tab()">
           <span class="seg-pill"></span>
           @for (p of c.pages; track p.name; let i = $index) {
-            <button [class.on]="i === tab()" (click)="tab.set(i)">
+            <button [class.on]="i === tab()" (click)="sel.set(i)">
               <svg [class]="'nav-ico ' + navIcon(p.name)" viewBox="0 0 24 24" aria-hidden="true">
                 @switch (navIcon(p.name)) {
                   @case ('home') {
@@ -62,6 +74,9 @@ import { TabletSettings } from './tablet-settings';
                     <g class="gear"><circle cx="12" cy="12" r="3.2" />
                       @for (k of [0, 1, 2, 3, 4, 5]; track k) { <line x1="12" y1="3" x2="12" y2="6" [attr.transform]="'rotate(' + k * 60 + ' 12 12)'" /> }
                       <circle cx="12" cy="12" r="6.5" /></g>
+                  }
+                  @case ('car') {
+                    <path d="M3 16v-3l3-1 3-5h7l4 5 1 1v3h-2M9.5 16h5M3 16h1.5" /><path d="M7 12h12" /><circle cx="7" cy="16.5" r="2" /><circle cx="17" cy="16.5" r="2" />
                   }
                   @default { <rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /> }
                 }
@@ -85,7 +100,9 @@ export class App {
   readonly cfg = inject(ConfigService);
   readonly ha = inject(HaService);
   readonly ed = inject(EditService);
-  readonly tab = signal(0);
+  readonly sel = signal(0);
+  readonly tab = computed(() => Math.max(0, Math.min(this.sel(), (this.cfg.config()?.pages.length ?? 1) - 1))); // deleting or cancelling can shorten the list
+  readonly LAYOUTS = LAYOUTS;
   readonly settings = signal(false);
   readonly navOpen = signal(false); // tablet pill starts collapsed: just ☰ and, if any, the bell with its red count
   readonly tablet = location.pathname.startsWith('/tablet');
@@ -97,7 +114,7 @@ export class App {
   });
   readonly eco = computed(() => this.tablet && !!this.cfg.config()?.tablet?.brightness?.eco);
   drift(d: Date) { const m = d.getHours() * 60 + d.getMinutes(); return `${(m * 37) % 61 - 30}px ${(m * 53) % 41 - 20}px`; }
-  readonly navIcon = (name: string) => (/home|főoldal/i.test(name) ? 'home' : /servic|szolg/i.test(name) ? 'services' : 'grid');
+  readonly navIcon = (name: string) => (/home|főoldal/i.test(name) ? 'home' : /servic|szolg/i.test(name) ? 'services' : /autó|prius/i.test(name) ? 'car' : 'grid');
 
   constructor() {
     if (this.tablet) {

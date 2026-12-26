@@ -1,10 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Config, Page, Widget, isWidget } from './config';
+import { Column, Config, Page, Widget, isWidget } from './config';
 import { ConfigService } from './config.service';
 import { HaService } from './ha.service';
 import { Brightness } from './kiosk';
 
 export type PageKey = number | 'tablet';
+// column layouts offered for a new tab
+export const LAYOUTS: { label: string; sizes: Column['size'][] }[] = [
+  { label: 'keskeny · széles · keskeny', sizes: ['small', 'full', 'small'] },
+  { label: 'széles · keskeny', sizes: ['full', 'small'] },
+  { label: 'egy széles', sizes: ['full'] },
+  { label: 'három egyforma', sizes: ['full', 'full', 'full'] },
+];
 
 // edit mode works on cfg.config() in place (a fresh clone per change, so signals fire); cancel restores the snapshot
 @Injectable({ providedIn: 'root' })
@@ -108,6 +115,48 @@ export class EditService {
     const c = structuredClone(this.cfg.config()!);
     if (!c.tablet) return;
     if (b) c.tablet.brightness = b; else delete c.tablet.brightness;
+    this.cfg.config.set(c);
+  }
+
+  // tabs are tracked by name, so names stay unique; returns the index to show
+  addPage(sizes: Column['size'][]): number {
+    const c = structuredClone(this.cfg.config()!);
+    let name = 'Új tab';
+    for (let n = 2; c.pages.some(p => p.name === name); n++) name = `Új tab ${n}`;
+    this.setPages(c, [...c.pages, { name, columns: sizes.map(size => ({ size, widgets: [] })) }]);
+    return c.pages.length - 1;
+  }
+
+  renamePage(i: number, raw: string) {
+    const name = raw.trim(), c = structuredClone(this.cfg.config()!);
+    this.error.set('');
+    if (!name || name === c.pages[i].name) return;
+    if (c.pages.some(p => p.name === name)) return this.error.set(`Már van „${name}” nevű tab`);
+    c.pages[i].name = name;
+    this.cfg.config.set(c);
+  }
+
+  movePage(i: number, dx: number): number {
+    const c = structuredClone(this.cfg.config()!), to = i + dx;
+    if (!c.pages[to]) return i;
+    [c.pages[i], c.pages[to]] = [c.pages[to], c.pages[i]];
+    this.setPages(c, c.pages);
+    return to;
+  }
+
+  // its widgets stay available in the catalog until the edit ends; the last tab cannot go
+  removePage(i: number) {
+    const c = structuredClone(this.cfg.config()!);
+    if (c.pages.length < 2) return;
+    const [gone] = c.pages.splice(i, 1);
+    this.trash.update(t => [...t, ...gone.columns.flatMap(col => col.widgets)]);
+    this.setPages(c, c.pages);
+  }
+
+  private setPages(c: Config, pages: Page[]) {
+    c.pages = pages;
+    this.listOpen.set('');
+    this.error.set('');
     this.cfg.config.set(c);
   }
 
