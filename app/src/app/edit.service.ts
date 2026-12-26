@@ -15,11 +15,13 @@ export class EditService {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly trash = signal<Widget[]>([]); // removed this session, offered again in the catalog
+  readonly listOpen = signal(''); // "col-index" of the widget whose item list is open
   private snapshot: Config | null = null;
 
   start() {
     this.snapshot = structuredClone(this.cfg.config());
     this.trash.set([]);
+    this.listOpen.set('');
     this.error.set('');
     this.on.set(true);
   }
@@ -47,11 +49,13 @@ export class EditService {
   }
 
   remove(key: PageKey, col: number, i: number) {
+    this.listOpen.set('');
     this.change(key, p => this.trash.update(t => [...t, ...p.columns[col].widgets.splice(i, 1)]));
   }
 
   // dy: up/down within the column, dx: to the neighbouring column (appended at the end)
   move(key: PageKey, col: number, i: number, dy: number, dx: number) {
+    this.listOpen.set('');
     this.change(key, p => {
       const from = p.columns[col].widgets;
       if (dx) {
@@ -72,6 +76,14 @@ export class EditService {
 
   add(key: PageKey, col: number, w: Widget) {
     this.change(key, p => p.columns[col].widgets.push(structuredClone(w)));
+  }
+
+  // fn mutates the entity list (ha-entities, climate) or device list (devices) of the widget
+  editList(key: PageKey, col: number, i: number, fn: (list: unknown[]) => void) {
+    this.change(key, p => {
+      const w = p.columns[col].widgets[i] as { entities?: unknown[]; devices?: unknown[] };
+      fn((w.devices ?? w.entities)!);
+    });
   }
 
   // every distinct widget in the config plus the trash: the add list

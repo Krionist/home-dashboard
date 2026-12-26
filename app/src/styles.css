@@ -1058,9 +1058,17 @@ body.tablet .wx-a { font-size: 22px; } body.tablet .wx-a span { font-size: 38px;
 .wbox > .wedit { display: flex; flex-direction: row; gap: 4px; justify-content: flex-end; margin-bottom: -14px; position: relative; z-index: 5; }
 .wedit button { width: 34px; height: 30px; padding: 0; font-size: 15px; }
 .wedit .del { color: var(--bad); border-color: var(--bad); }
-.wbox:has(.wedit) > :not(.wedit) { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 26px; }
+.wbox:has(.wedit) > :not(.wedit, app-list-editor) { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 26px; }
 .wadd { display: flex; flex-direction: column; gap: 10px; }
 .wadd select, .wadd textarea { width: 100%; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 8px; font: 12px var(--mono); }
+app-list-editor { display: block; margin: 20px 0 8px; position: relative; z-index: 4; }
+.wadd input { width: 100%; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 8px; font: 12px var(--mono); }
+.wlist-row { display: flex; align-items: center; gap: 6px; }
+.wlist-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wlist-row small { display: block; font-size: 10px; }
+.wlist-row button { width: 30px; height: 30px; padding: 0; }
+.wlist-row .del { color: var(--bad); border-color: var(--bad); }
+.wadd .wlist-row select { width: auto; }
 .wadd-btns { display: flex; gap: 8px; }
 .wadd-open { border-style: dashed; padding: 14px; }
 .edit-bar {

@@ -15,6 +15,7 @@ import { HaEntitiesWidget } from './widgets/ha-entities';
 import { IframeWidget } from './widgets/iframe';
 import { JellyfinWidget } from './widgets/jellyfin';
 import { K8sWidget } from './widgets/k8s';
+import { ListEditor } from './widgets/list-editor';
 import { LinkwardenWidget } from './widgets/linkwarden';
 import { LonghornWidget } from './widgets/longhorn';
 import { LubeloggerWidget } from './widgets/lubelogger';
@@ -36,7 +37,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 
 @Component({
   selector: 'app-page',
-  imports: [BookmarksWidget, CalendarWidget, CameraWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget,
+  imports: [BookmarksWidget, CalendarWidget, CameraWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
     LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, WaqiWidget, WasherWidget, WidgetIcon],
   template: `
     <div class="grid" [style.--cols]="cols()">
@@ -51,6 +52,9 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
                 <button (click)="ed.move(key(), ci, $index, 1, 0)" aria-label="Le">↓</button>
                 <button (click)="ed.move(key(), ci, $index, 0, -1)" aria-label="Balra">←</button>
                 <button (click)="ed.move(key(), ci, $index, 0, 1)" aria-label="Jobbra">→</button>
+                @if (LISTS.includes(w.type)) {
+                  <button [class.on]="ed.listOpen() === ci + '-' + $index" (click)="openList(ci + '-' + $index)" aria-label="Elemek szerkesztése" title="Elemek szerkesztése">✎</button>
+                }
                 @if (COMPACT.includes(w.type)) {
                   <button [class.on]="w.compact" (click)="ed.toggle(key(), ci, $index, 'compact')" aria-label="Kompakt" title="Kompakt nézet">◱</button>
                 }
@@ -59,6 +63,9 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
                 }
                 <button class="del" (click)="ed.remove(key(), ci, $index)" aria-label="Törlés">✕</button>
               </div>
+              @if (ed.listOpen() === ci + '-' + $index) {
+                <app-list-editor [w]="$any(w)" [key]="key()" [col]="ci" [i]="$index" />
+              }
             }
             @switch (w.type) {
               @case ('clock-weather') { <app-clock-weather [w]="$any(w)" /> }
@@ -140,7 +147,11 @@ export class PageComponent {
       this.addErr.set(e instanceof Error ? e.message : String(e));
     }
   }
+  openList(id: string) {
+    this.ed.listOpen.update(v => (v === id ? '' : id));
+  }
   readonly HAS_ART = HAS_ART;
+  readonly LISTS = ['ha-entities', 'climate', 'devices'];
   readonly COMPACT = ['clock-weather', 'waqi', 'forecast', 'temp-chart', 'calendar']; // widgets with a compact variant
   readonly cols = computed(() => this.page().columns.map(c => (c.size === 'small' ? '300px' : 'minmax(0,1fr)')).join(' '));
 }

@@ -1,5 +1,7 @@
 # camera snapshots: one fetch from HA per camera per 5 min, shared by every browser
 proxy_cache_path /var/cache/nginx/camera levels=1:2 keys_zone=camera:5m max_size=50m inactive=15m;
+# news feeds: one upstream fetch per hour, shared by every browser (see feeds.conf)
+proxy_cache_path /var/cache/nginx/feeds keys_zone=feeds:1m max_size=20m inactive=24h;
 
 server {
   listen 80;

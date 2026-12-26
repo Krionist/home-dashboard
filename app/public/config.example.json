@@ -192,54 +192,29 @@
           "widgets": [
             {
               "type": "rss",
-              "title": "Reddit",
+              "title": "Hírportálok",
               "mode": "tabs",
               "limit": 15,
               "feeds": [
                 {
-                  "name": "hungary",
-                  "url": "/reddit/r/hungary",
-                  "kind": "json"
+                  "name": "444",
+                  "url": "/feed/444.hu/feed"
                 },
                 {
-                  "name": "programmingHungary",
-                  "url": "/reddit/r/programmingHungary",
-                  "kind": "json"
+                  "name": "Telex",
+                  "url": "/feed/telex.hu/rss"
                 },
                 {
-                  "name": "LocalLLaMA",
-                  "url": "/reddit/r/LocalLLaMA",
-                  "kind": "json"
+                  "name": "24.hu",
+                  "url": "/feed/24.hu/feed/"
                 },
                 {
-                  "name": "selfhosted",
-                  "url": "/reddit/r/selfhosted",
-                  "kind": "json"
+                  "name": "HVG",
+                  "url": "/feed/hvg.hu/rss"
                 },
                 {
-                  "name": "neovim",
-                  "url": "/reddit/r/neovim",
-                  "kind": "json"
-                },
-                {
-                  "name": "ObsidianMD",
-                  "url": "/reddit/r/ObsidianMD",
-                  "kind": "json"
-                },
-                {
-                  "name": "ClaudeCode",
-                  "url": "/reddit/r/ClaudeCode",
-                  "kind": "json"
-                },
-                {
-                  "name": "Debrecen",
-                  "url": "/reddit/r/Debrecen",
-                  "kind": "json"
-                },
-                {
-                  "name": "LLMDevs",
-                  "url": "/reddit/r/LLMDevs",
-                  "kind": "json"
+                  "name": "Direkt36",
+                  "url": "/feed/www.direkt36.hu/feed/"
                 }
               ]
             },
