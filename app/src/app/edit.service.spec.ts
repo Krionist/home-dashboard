@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ConfigService } from './config.service';
 import { EditService } from './edit.service';
+import { tabIcon } from './tab-icon';
 
 describe('tab editing', () => {
   let ed: EditService, cfg: ConfigService;
@@ -26,6 +27,17 @@ describe('tab editing', () => {
     ed.renamePage(0, 'B');
     expect(ed.error()).toContain('B');
     expect(names()).toEqual(['Autó', 'B']);
+  });
+
+  it('sets a tab icon, falls back to the name', () => {
+    const icon = () => tabIcon(cfg.config()!.pages[0]);
+    ed.renamePage(0, 'Car');
+    expect(icon()).toBe('car');
+    ed.setPageIcon(0, 'bolt');
+    expect(icon()).toBe('bolt');
+    ed.setPageIcon(0);
+    expect([icon(), 'icon' in cfg.config()!.pages[0]]).toEqual(['car', false]);
+    expect([tabIcon({ name: 'X', icon: 'elgépelt' }), tabIcon({ name: 'X', icon: 'toString' })]).toEqual(['grid', 'grid']);
   });
 
   it('moves within bounds, deletes all but the last, cancel restores', () => {

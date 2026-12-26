@@ -8,11 +8,12 @@ import { Notifications } from './overdue';
 import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
 import { EditService, LAYOUTS } from './edit.service';
+import { TabIcon, tabIcon, TabIconPicker } from './tab-icon';
 import { TabletSettings } from './tablet-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, Background, Notifications, PageComponent, WeatherAlert, TabletSettings],
+  imports: [DatePipe, Background, Notifications, PageComponent, WeatherAlert, TabIcon, TabIconPicker, TabletSettings],
   template: `
     @if (k?.ringing()) {
       <!-- live MJPEG straight from HA: the nginx /camera cache is minutes stale -->
@@ -31,6 +32,7 @@ import { TabletSettings } from './tablet-settings';
         <span>Szerkesztés</span>
         @if (!tablet && cfg.config(); as c) {
           <div class="tab-edit">
+            <app-tab-icon-picker [current]="tabIcon(c.pages[tab()])" (pick)="ed.setPageIcon(tab(), $event)" />
             <input #name [value]="c.pages[tab()].name" (change)="ed.renamePage(tab(), name.value); name.value = cfg.config()!.pages[tab()].name" (keydown.enter)="name.blur()" aria-label="Tab neve" title="Tab neve" />
             <button [disabled]="tab() === 0" (click)="sel.set(ed.movePage(tab(), -1))" aria-label="Tab balra" title="Tab balra">←</button>
             <button [disabled]="tab() === c.pages.length - 1" (click)="sel.set(ed.movePage(tab(), 1))" aria-label="Tab jobbra" title="Tab jobbra">→</button>
@@ -64,23 +66,7 @@ import { TabletSettings } from './tablet-settings';
           <span class="seg-pill"></span>
           @for (p of c.pages; track p.name; let i = $index) {
             <button [class.on]="i === tab()" (click)="sel.set(i)">
-              <svg [class]="'nav-ico ' + navIcon(p.name)" viewBox="0 0 24 24" aria-hidden="true">
-                @switch (navIcon(p.name)) {
-                  @case ('home') {
-                    <path class="smoke" d="M17 3q1.5 1.5 0 3t0 3" />
-                    <path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><rect class="door" x="10" y="14" width="4" height="6" rx=".5" />
-                  }
-                  @case ('services') {
-                    <g class="gear"><circle cx="12" cy="12" r="3.2" />
-                      @for (k of [0, 1, 2, 3, 4, 5]; track k) { <line x1="12" y1="3" x2="12" y2="6" [attr.transform]="'rotate(' + k * 60 + ' 12 12)'" /> }
-                      <circle cx="12" cy="12" r="6.5" /></g>
-                  }
-                  @case ('car') {
-                    <path d="M3 16v-3l3-1 3-5h7l4 5 1 1v3h-2M9.5 16h5M3 16h1.5" /><path d="M7 12h12" /><circle cx="7" cy="16.5" r="2" /><circle cx="17" cy="16.5" r="2" />
-                  }
-                  @default { <rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /> }
-                }
-              </svg>
+              <app-tab-icon [name]="tabIcon(p)" />
               {{ p.name }}
             </button>
           }
@@ -114,7 +100,7 @@ export class App {
   });
   readonly eco = computed(() => this.tablet && !!this.cfg.config()?.tablet?.brightness?.eco);
   drift(d: Date) { const m = d.getHours() * 60 + d.getMinutes(); return `${(m * 37) % 61 - 30}px ${(m * 53) % 41 - 20}px`; }
-  readonly navIcon = (name: string) => (/home|főoldal/i.test(name) ? 'home' : /servic|szolg/i.test(name) ? 'services' : /autó|prius/i.test(name) ? 'car' : 'grid');
+  readonly tabIcon = tabIcon;
 
   constructor() {
     if (this.tablet) {

@@ -43,7 +43,7 @@ export type Widget = { compact?: boolean; url?: string } & (
 
 export type W<T extends Widget['type']> = Extract<Widget, { type: T }>;
 export interface Column { size: 'small' | 'full'; widgets: Widget[] }
-export interface Page { name: string; columns: Column[] }
+export interface Page { name: string; icon?: string; columns: Column[] } // icon: key of TAB_ICONS, default guessed from the name
 // tablet: shown at /tablet (Fully Kiosk), brightness 0-255 by day / after sunset / night clock
 // weatherAlert: pop-up for storms/hail/downpour/strong wind in the next `hours` of the weather entity's hourly forecast
 export interface Config { haUrl: string; pages: Page[]; weatherAlert?: { entity: string; hours?: number }; tablet?: Page & { brightness?: Brightness; doorbell?: Doorbell } }

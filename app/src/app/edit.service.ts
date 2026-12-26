@@ -136,6 +136,10 @@ export class EditService {
     this.cfg.config.set(c);
   }
 
+  setPageIcon(i: number, icon?: string) {
+    this.change(i, p => { if (icon) p.icon = icon; else delete p.icon; });
+  }
+
   movePage(i: number, dx: number): number {
     const c = structuredClone(this.cfg.config()!), to = i + dx;
     if (!c.pages[to]) return i;
