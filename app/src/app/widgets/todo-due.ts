@@ -3,7 +3,7 @@ import { TodoItem } from '../calendar';
 import { W } from '../config';
 import { HaService } from '../ha.service';
 
-interface Item extends TodoItem { uid: string }
+export interface Item extends TodoItem { uid: string }
 interface TodoResp { response: Record<string, { items: Item[] }> }
 export interface Due { uid: string; list: string; summary: string; due: string; days: number } // days: <0 late, 0 today
 
@@ -22,13 +22,25 @@ export function dueSoon(lists: Record<string, Item[]>, days: number, now = new D
 }
 
 const WD = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
+const MD = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
 export function dueLabel(d: Due): string {
   if (d.days < 0) return d.days === -1 ? 'tegnap óta' : `${-d.days} napja lejárt`;
   const time = d.due.length > 10 ? ' ' + new Date(d.due).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' }) : '';
   if (d.days === 0) return 'ma' + time;
   if (d.days === 1) return 'holnap' + time;
-  return WD.format(new Date(d.due.length === 10 ? `${d.due}T00:00` : d.due)) + time;
+  return (d.days > 7 ? MD : WD).format(new Date(d.due.length === 10 ? `${d.due}T00:00` : d.due)) + time;
 }
+
+// open items of HA todo lists, by entity id
+export async function openItems(ha: HaService, entity_id: string[]): Promise<Record<string, Item[]>> {
+  const t = await ha.ws<TodoResp>({
+    type: 'call_service', domain: 'todo', service: 'get_items',
+    target: { entity_id }, service_data: { status: 'needs_action' }, return_response: true,
+  });
+  return Object.fromEntries(Object.entries(t.response).map(([k, v]) => [k, v.items]));
+}
+
+export const complete = (ha: HaService, entity_id: string, uid: string) => ha.call('todo', 'update_item', { entity_id, item: uid, status: 'completed' });
 
 // Vikunja (or any HA todo) items that are late or coming up; tap the box to mark one done
 @Component({
@@ -59,16 +71,12 @@ export class TodoDueWidget {
 
   async done(d: Due) {
     this.items.update(xs => xs.filter(x => x.uid !== d.uid));
-    await this.ha.call('todo', 'update_item', { entity_id: d.list, item: d.uid, status: 'completed' }).catch(() => this.load());
+    await complete(this.ha, d.list, d.uid).catch(() => this.load());
   }
 
   private async load() {
     try {
-      const t = await this.ha.ws<TodoResp>({
-        type: 'call_service', domain: 'todo', service: 'get_items',
-        target: { entity_id: this.w().entities }, service_data: { status: 'needs_action' }, return_response: true,
-      });
-      this.items.set(dueSoon(Object.fromEntries(Object.entries(t.response).map(([k, v]) => [k, v.items])), this.w().days ?? 7).slice(0, this.w().limit ?? 8));
+      this.items.set(dueSoon(await openItems(this.ha, this.w().entities), this.w().days ?? 7).slice(0, this.w().limit ?? 8));
     } catch { /* ponytail: keep the last list on a failed fetch */ }
   }
 }

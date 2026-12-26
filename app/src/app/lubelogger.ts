@@ -1,10 +1,8 @@
-// LubeLogger (auth off; nginx /lubelogger/ allows GET, plus record adds and reminder update/delete with a HA token) → per car: odometer + reminders, most urgent first
+// LubeLogger (auth off; nginx /lubelogger/ allows GET, plus record adds with a HA token) → per car: odometer + reminders, most urgent first
 type Vehicle = { id: number; year: number; make: string; model: string; soldDate: string; licensePlate?: string };
 type Reminder = { description: string; urgency: string; metric: string; dueDays: string; dueDistance: string };
-export type FullReminder = Reminder & { id: string; userMetric: string; notes?: string | null; dueDate: string; dueOdometer: string; tags?: string | null };
 
-type RemRow = { text: string; due: string; lvl: string };
-export type Car = { id: number; name: string; km: number; reminders: RemRow[] };
+export type Car = { id: number; name: string; km: number; reminders: { text: string; due: string; lvl: string }[] };
 
 const ORDER = ['PastDue', 'VeryUrgent', 'Urgent', 'NotUrgent'];
 const LVL: Record<string, string> = { PastDue: 'bad', VeryUrgent: 'bad', Urgent: 'warn', NotUrgent: 'ok' };
@@ -17,13 +15,11 @@ export function dueText(r: Reminder): string {
   return r.metric === 'Date' ? days : r.metric === 'Odometer' ? dist : `${days} · ${dist}`;
 }
 
-const byUrgency = (a: Reminder, b: Reminder) => ORDER.indexOf(a.urgency) - ORDER.indexOf(b.urgency) || Number(a.dueDays) - Number(b.dueDays);
-const toRow = (r: Reminder): RemRow => ({ text: r.description, due: dueText(r), lvl: LVL[r.urgency] ?? 'ok' });
-
 export function toCar(v: Vehicle, km: number, reminders: Reminder[]): Car {
   return {
     id: v.id, name: `${v.make} ${v.model}`, km,
-    reminders: [...reminders].sort(byUrgency).map(toRow),
+    reminders: [...reminders].sort((a, b) => ORDER.indexOf(a.urgency) - ORDER.indexOf(b.urgency) || Number(a.dueDays) - Number(b.dueDays))
+      .map(r => ({ text: r.description, due: dueText(r), lvl: LVL[r.urgency] ?? 'ok' })),
   };
 }
 
@@ -47,7 +43,7 @@ export type Kind = keyof typeof KINDS;
 type RawRecord = { id: string; date: string; odometer?: string; description?: string; notes?: string | null; cost?: string; fuelConsumed?: string };
 export type Rec = { key: string; kind: Kind; date: string; text: string; notes: string; km: number; cost: number }; // date: yyyy-mm-dd, km 0 = none
 export type Reading = { date: string; km: number };
-export type CarLog = { id: number; name: string; year: number; plate: string; records: Rec[]; readings: Reading[]; reminders: (RemRow & { raw: FullReminder })[] };
+export type CarLog = { id: number; name: string; year: number; plate: string; records: Rec[]; readings: Reading[] };
 
 // ponytail: the server's culture is en-US (MM/dd/yyyy); anything else but ISO is an error instead of a wrong date
 export function isoDate(s: string): string {
@@ -64,6 +60,14 @@ export function toRec(kind: Kind, r: RawRecord): Rec {
     key: `${kind}-${r.id}`, kind, date: isoDate(r.date), notes: r.notes ?? '', km: Number(r.odometer) || 0, cost: Number(r.cost) || 0,
     text: kind === 'gas' ? `${Number(r.fuelConsumed).toLocaleString('hu-HU')} liter` : r.description ?? '',
   };
+}
+
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// every word of the query occurs in the record (text, note, type, date as 2026.08.04, km, cost); case and accents don't matter
+export function matches(r: Rec, query: string): boolean {
+  const hay = fold([r.text, r.notes, KINDS[r.kind], r.date.replaceAll('-', '.'), r.km || '', r.cost].join(' '));
+  return fold(query).split(/\s+/).every(w => hay.includes(w));
 }
 
 // odometer on a day, interpolated between the readings around it (readings sorted by date)
@@ -84,20 +88,64 @@ export function carStats(log: Pick<CarLog, 'records' | 'readings'>, now: Date) {
   return { km: Math.round(km), km30: since(d30), kmYear: since(jan1), cost30: cost(d30), costYear: cost(jan1), costAll: cost('') };
 }
 
+export type TrendPoint = { date: string; v: number; note?: string };
+export type Trend = { label: string; unit: 'km' | 'Ft'; value: number; hint: string; step: boolean; points: TrendPoint[] }; // step: value jumps at a point (costs) instead of sloping to it
+
+// the six metrics as lines; each one ends today at the metric's value
+export function carTrends(log: Pick<CarLog, 'records' | 'readings'>, now: Date): Trend[] {
+  const s = carStats(log, now), today = localDay(now), jan1 = `${now.getFullYear()}-01-01`;
+  const d30 = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30));
+  const past = log.records.filter(r => r.date <= today);
+  const km = (from: string): TrendPoint[] => {
+    const base = from ? kmAt(log.readings, from) : 0;
+    const byDay = new Map(log.readings.filter(r => r.date > from && r.date <= today).map(r => [r.date, r.km - base])); // last reading of a day wins
+    if (from) byDay.set(from, 0);
+    if (!byDay.has(today)) byDay.set(today, s.km - base);
+    return [...byDay].map(([date, v]) => ({ date, v: Math.round(v) })).sort((a, b) => a.date.localeCompare(b.date));
+  };
+  const cost = (from: string): TrendPoint[] => {
+    const days = new Map<string, { sum: number; notes: string[] }>();
+    for (const r of past) if (r.date >= from && r.cost) {
+      const d = days.get(r.date) ?? { sum: 0, notes: [] };
+      d.sum += r.cost; d.notes.push(r.text);
+      days.set(r.date, d);
+    }
+    let v = 0;
+    const pts: TrendPoint[] = [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, d]) => ({ date, v: (v += d.sum), note: `${d.notes.join(', ')}: ${d.sum.toLocaleString('hu-HU')} Ft` }));
+    const start = from || pts[0]?.date || today;
+    if (pts[0]?.date !== start) pts.unshift({ date: start, v: 0 });
+    if (pts.at(-1)!.date !== today) pts.push({ date: today, v });
+    return pts;
+  };
+  const approx = 'a bejegyzések óraállásaiból becsülve', net = 'vételár nélkül, összeadódva';
+  return [
+    { label: 'km-óra', unit: 'km', value: s.km, hint: 'rögzített óraállások', step: false, points: km('') },
+    { label: 'km 30 nap', unit: 'km', value: s.km30, hint: approx, step: false, points: km(d30) },
+    { label: 'km idén', unit: 'km', value: s.kmYear, hint: approx, step: false, points: km(jan1) },
+    { label: 'költés 30 nap', unit: 'Ft', value: s.cost30, hint: net, step: true, points: cost(d30) },
+    { label: 'költés idén', unit: 'Ft', value: s.costYear, hint: net, step: true, points: cost(jan1) },
+    { label: 'költés összesen', unit: 'Ft', value: s.costAll, hint: net, step: true, points: cost('') },
+  ];
+}
+
+// round axis steps (1/2/5 × 10ⁿ) covering min..max
+export function niceTicks(min: number, max: number): number[] {
+  const raw = (max - min || Math.abs(max) || 1) / 3, pow = 10 ** Math.floor(Math.log10(raw));
+  const step = Math.max(1, [1, 2, 5, 10].find(m => m * pow >= raw)! * pow);
+  const lo = Math.floor(min / step), hi = Math.max(lo + 1, Math.ceil(max / step));
+  return Array.from({ length: hi - lo + 1 }, (_, i) => (lo + i) * step);
+}
+
 export async function loadCarLog(): Promise<CarLog> {
   // ponytail: the first unsold car; add a picker when there is a second one
   const v: Vehicle | undefined = (await get('vehicles')).find((x: Vehicle) => !x.soldDate);
   if (!v) throw new Error('nincs autó a LubeLoggerben');
-  const [reminders, odo, ...lists] = await Promise.all([
-    get(`vehicle/reminders?vehicleId=${v.id}`) as Promise<FullReminder[]>,
-    ...['odometer', ...Object.keys(KINDS)].map(k => get(`vehicle/${k}records?vehicleId=${v.id}`) as Promise<RawRecord[]>),
-  ] as [Promise<FullReminder[]>, ...Promise<RawRecord[]>[]]);
+  const [odo, ...lists] = await Promise.all(['odometer', ...Object.keys(KINDS)].map(k => get(`vehicle/${k}records?vehicleId=${v.id}`) as Promise<RawRecord[]>));
   const records = (Object.keys(KINDS) as Kind[]).flatMap((k, i) => lists[i].map(r => toRec(k, r)))
     .sort((a, b) => b.date.localeCompare(a.date) || b.km - a.km);
   const readings = [...odo.map(r => ({ date: isoDate(r.date), km: Number(r.odometer) || 0 })), ...records.map(({ date, km }) => ({ date, km }))]
     .filter(r => r.km > 0).sort((a, b) => a.date.localeCompare(b.date) || a.km - b.km);
-  return { id: v.id, name: `${v.make} ${v.model}`, year: v.year, plate: v.licensePlate ?? '', records, readings,
-    reminders: [...reminders].sort(byUrgency).map(r => ({ ...toRow(r), raw: r })) };
+  return { id: v.id, name: `${v.make} ${v.model}`, year: v.year, plate: v.licensePlate ?? '', records, readings };
 }
 
 export type RecordForm = { kind: Kind; date: string; km: string; cost: string; text: string; liters: string; full: boolean; missed: boolean; notes: string };
@@ -123,10 +171,9 @@ export function toPayload(f: RecordForm): Record<string, string> {
 
 type Token = () => Promise<string>;
 
-async function write(method: 'POST' | 'PUT' | 'DELETE', path: string, token: Token, body?: Record<string, string>) {
+async function post(path: string, token: Token, body: Record<string, string>) {
   const r = await fetch('/lubelogger/api/vehicle/' + path, {
-    method, headers: { ...(body && { 'Content-Type': 'application/json' }), Authorization: `Bearer ${await token()}` },
-    ...(body && { body: JSON.stringify(body) }),
+    method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await token()}` },
   });
   const res = await r.json().catch(() => null);
   if (r.status === 401) throw new Error('HA bejelentkezés kell a mentéshez');
@@ -134,25 +181,9 @@ async function write(method: 'POST' | 'PUT' | 'DELETE', path: string, token: Tok
 }
 
 export async function addRecord(vehicleId: number, f: RecordForm, token: Token) {
-  await write('POST', `${f.kind}records/add?vehicleId=${vehicleId}`, token, toPayload(f));
+  await post(`${f.kind}records/add?vehicleId=${vehicleId}`, token, toPayload(f));
 }
 
 export async function addOdometer(vehicleId: number, km: string, token: Token) {
-  await write('POST', `odometerrecords/add?vehicleId=${vehicleId}`, token, { date: localDay(new Date()), odometer: num(km, 'km-állás', 1, true) });
-}
-
-// LubeLogger's API has no "done": without a next due the reminder is deleted, with one it moves there.
-// Returns the update body, or null for delete; userMetric is what the user picked (metric can be the more urgent half of Both)
-export function nextReminder(r: FullReminder, next: { date: string; km: string }): Record<string, string> | null {
-  const byDate = r.userMetric !== 'Odometer', byKm = r.userMetric !== 'Date';
-  if (!(byDate && next.date) && !(byKm && next.km.trim())) return null;
-  if (byDate && !/^\d{4}-\d{2}-\d{2}$/.test(next.date)) throw new Error('Hibás következő dátum');
-  return {
-    id: r.id, description: r.description, metric: r.userMetric, notes: r.notes ?? '', tags: r.tags ?? '',
-    dueDate: byDate ? next.date : isoDate(r.dueDate), dueOdometer: byKm ? num(next.km, 'következő km', 1, true) : r.dueOdometer,
-  };
-}
-
-export async function closeReminder(r: FullReminder, body: Record<string, string> | null, token: Token) {
-  await (body ? write('PUT', 'reminders/update', token, body) : write('DELETE', `reminders/delete?id=${encodeURIComponent(r.id)}`, token));
+  await post(`odometerrecords/add?vehicleId=${vehicleId}`, token, { date: localDay(new Date()), odometer: num(km, 'km-állás', 1, true) });
 }

@@ -36,7 +36,11 @@ export type Widget = { compact?: boolean; url?: string } & (
   | { type: 'k8s'; title: string } // nodes + pod health from the Kubernetes API via the /k8s proxy
   | { type: 'jellyfin'; title: string } // now playing, from /jellyfin/Sessions
   | { type: 'lubelogger'; title: string; limit?: number } // reminders per car (limit per car, default 4) via the /lubelogger proxy
-  | { type: 'car'; title: string } // LubeLogger car: figure, plate, km/cost metrics, records and the add form
+  | { type: 'car'; title: string } // LubeLogger car: figure + plate
+  | { type: 'car-stats'; title: string } // its km/cost charts
+  | { type: 'car-km'; title: string } // odometer entry
+  | { type: 'car-log'; title: string } // records + add form
+  | { type: 'car-todo'; title: string; entity: string } // every open item of an HA list (Vikunja project), can be turned into a car-log record
   | { type: 'network'; title: string; nodes: { name: string; kind: 'router' | 'server' | 'nas' | 'ups' | 'nvr' | 'camera' | 'ha'; entity?: string; url?: string; proxmox?: string; parent?: string; powers?: string[] }[] }
   // status from entity, else HTTP check of url; proxmox = PVE node name (load bars + click for guests); parent = data link target (by name); powers = nodes it feeds
   | { type: 'servers'; title: string; servers: { name: string; status: string; cpu: string; mem: string; drives?: string[]; extra?: string[] }[] });
@@ -48,7 +52,7 @@ export interface Page { name: string; icon?: string; columns: Column[] } // icon
 // weatherAlert: pop-up for storms/hail/downpour/strong wind in the next `hours` of the weather entity's hourly forecast
 export interface Config { haUrl: string; pages: Page[]; weatherAlert?: { entity: string; hours?: number }; tablet?: Page & { brightness?: Brightness; doorbell?: Doorbell } }
 
-const TYPES = ['car', 'clock-weather', 'search', 'bookmarks', 'monitor', 'iframe', 'radar', 'rss', 'ha-entities', 'calendar', 'longhorn', 'linkwarden', 'waqi', 'camera', 'climate', 'servers', 'pihole', 'torrent', 'purifier', 'washer', 'ups', 'power', 'ha-button', 'devices', 'network', 'sparky', 'k8s', 'jellyfin', 'lubelogger', 'forecast', 'temp-chart', 'todo-due'];
+const TYPES = ['car', 'car-stats', 'car-km', 'car-log', 'car-todo', 'clock-weather', 'search', 'bookmarks', 'monitor', 'iframe', 'radar', 'rss', 'ha-entities', 'calendar', 'longhorn', 'linkwarden', 'waqi', 'camera', 'climate', 'servers', 'pihole', 'torrent', 'purifier', 'washer', 'ups', 'power', 'ha-button', 'devices', 'network', 'sparky', 'k8s', 'jellyfin', 'lubelogger', 'forecast', 'temp-chart', 'todo-due'];
 
 export const isWidget = (w: unknown): w is Widget => TYPES.includes((w as Widget)?.type);
 

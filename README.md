@@ -35,7 +35,11 @@ Everything on the page comes from one `config.json`: tabs, columns and widgets. 
 | `k8s` | Kubernetes nodes (CPU, RAM, pod count) and unhealthy pods, via a read-only ServiceAccount |
 | `jellyfin` | What is playing on Jellyfin right now, with progress |
 | `lubelogger` | LubeLogger reminders per car, most urgent first, and the odometer |
-| `car` | LubeLogger car: figure with the licence plate, km and cost metrics, quick odometer entry, reminders that can be closed, all records in one filterable list, and a form to add one (writes need the HA login) |
+| `car` | LubeLogger car: figure with the licence plate |
+| `car-stats` | Its km and cost as line charts, enlarged on hover |
+| `car-km` | Quick odometer entry (needs the HA login) |
+| `car-log` | All its records in one list with search and type filter, and a form to add one (needs the HA login) |
+| `car-todo` | Open items of an HA to-do list; tick them off or, with a `car-log` on the page, turn them into a record |
 
 Any widget can take `"url"`: tapping it outside its own buttons opens that page.
 

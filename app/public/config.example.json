@@ -1008,6 +1008,28 @@
             {
               "type": "car",
               "title": "Autó"
+            },
+            {
+              "type": "car-stats",
+              "title": "Statisztika"
+            },
+            {
+              "type": "car-log",
+              "title": "Bejegyzések"
+            }
+          ]
+        },
+        {
+          "size": "small",
+          "widgets": [
+            {
+              "type": "car-km",
+              "title": "Km-állás"
+            },
+            {
+              "type": "car-todo",
+              "title": "Teendők",
+              "entity": "todo.prius"
             }
           ]
         }

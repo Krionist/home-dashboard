@@ -60,12 +60,12 @@ server {
     proxy_pass http://sparkyfitness-server.sparky.svc.cluster.local:3010/;
   }
   location /lubelogger/ {
-    limit_except GET { deny all; }  # LubeLogger runs with auth off: read-only from here, except the writes below
+    limit_except GET { deny all; }  # LubeLogger runs with auth off: read-only from here, except the adds below
     proxy_pass http://lubelogger-service.lubelogger.svc.cluster.local:8080/;
   }
-  # adding records and closing reminders need a token HA accepts, same as saving config.json
-  location ~ ^/lubelogger/api/vehicle/((service|repair|upgrade|gas|tax|odometer)records/add|reminders/(update|delete))$ {
-    limit_except POST PUT DELETE { deny all; }
+  # adding a record needs a token HA accepts, same as saving config.json
+  location ~ ^/lubelogger/api/vehicle/(service|repair|upgrade|gas|tax|odometer)records/add$ {
+    limit_except POST { deny all; }
     auth_request /ha-auth;
     client_max_body_size 16k;
     proxy_set_header Authorization "";  # the HA token stays here
