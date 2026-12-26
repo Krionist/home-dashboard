@@ -68,6 +68,8 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
                 <app-list-editor [w]="$any(w)" [key]="key()" [col]="ci" [i]="$index" />
               }
             }
+            <!-- keyed by content: a swapped or edited widget is recreated, because widgets load their data on creation -->
+            @for (x of [w]; track id(x)) {
             @switch (w.type) {
               @case ('clock-weather') { <app-clock-weather [w]="$any(w)" /> }
               @case ('search') { <app-search [w]="$any(w)" /> }
@@ -101,6 +103,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
               @case ('lubelogger') { <app-lubelogger [w]="$any(w)" /> }
               @case ('car') { <app-car [w]="$any(w)" /> }
               @case ('network') { <app-network [w]="$any(w)" /> }
+            }
             }
             @if (!HAS_ART.includes(w.type)) { <app-widget-icon [type]="w.type" /> }
             </div>
@@ -151,6 +154,13 @@ export class PageComponent {
   }
   openList(id: string) {
     this.ed.listOpen.update(v => (v === id ? '' : id));
+  }
+  // every edit clones the config, so the content is the only identity a widget has; cached because this runs on each change detection
+  private readonly ids = new WeakMap<Widget, string>();
+  id(w: Widget) {
+    let s = this.ids.get(w);
+    if (!s) this.ids.set(w, (s = JSON.stringify(w)));
+    return s;
   }
   readonly HAS_ART = HAS_ART;
   readonly LISTS = ['ha-entities', 'climate', 'devices'];
