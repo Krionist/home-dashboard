@@ -4,8 +4,8 @@ export type Daytime = 'day' | 'dusk' | 'night';
 export interface Scene {
   season: Season; time: Daytime;
   clouds: number; // 0..1 sky cover
-  rain: number;   // drops shown, 0..60
-  snow: number;   // flakes shown, 0..60
+  rain: number;   // intensity, 0..60
+  snow: number;   // intensity, 0..60
   fog: boolean; storm: boolean;
   wind: number;   // 0..1, speeds up sway and drift
 }
