@@ -37,13 +37,15 @@ import { ServersWidget } from './widgets/servers';
 import { SparkyWidget } from './widgets/sparky';
 import { RadarWidget } from './widgets/radar';
 import { UpsWidget } from './widgets/ups';
+import { VikunjaKanbanWidget } from './widgets/vikunja-kanban';
+import { VikunjaListWidget } from './widgets/vikunja-list';
 import { WaqiWidget } from './widgets/waqi';
 import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 
 @Component({
   selector: 'app-page',
   imports: [BookmarksWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
-    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, WaqiWidget, WasherWidget, WidgetIcon],
+    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetIcon],
   template: `
     <div class="grid" [style.--cols]="cols()">
       @for (col of page().columns; track $index; let ci = $index) {
@@ -110,6 +112,8 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
               @case ('car-km') { <app-car-km [w]="$any(w)" /> }
               @case ('car-log') { <app-car-log [w]="$any(w)" /> }
               @case ('car-todo') { <app-car-todo [w]="$any(w)" /> }
+              @case ('vikunja-list') { <app-vikunja-list [w]="$any(w)" /> }
+              @case ('vikunja-kanban') { <app-vikunja-kanban [w]="$any(w)" /> }
               @case ('network') { <app-network [w]="$any(w)" /> }
             }
             }

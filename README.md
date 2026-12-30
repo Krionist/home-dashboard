@@ -32,6 +32,8 @@ Everything on the page comes from one `config.json`: tabs, columns and widgets. 
 | `forecast` | Hourly + daily forecast chart; `mode: rain` shows the next 24 h of precipitation |
 | `temp-chart` | Several temperature sensors overlaid on one 24 h chart, optional humidity bar |
 | `todo-due` | Late and upcoming to-do items (Vikunja), tap to complete |
+| `vikunja-list` | Every open Vikunja task in one list: add, edit, complete, delete (needs the HA login) |
+| `vikunja-kanban` | One Vikunja project's kanban columns with a project switcher; drag tasks between columns |
 | `k8s` | Kubernetes nodes (CPU, RAM, pod count) and unhealthy pods, via a read-only ServiceAccount |
 | `jellyfin` | What is playing on Jellyfin right now, with progress |
 | `lubelogger` | LubeLogger reminders per car, most urgent first, and the odometer |
@@ -76,6 +78,7 @@ Secrets are environment variables, never part of the config:
 |---|---|
 | `WAQI_TOKEN` | Air-quality API ([aqicn.org/data-platform/token](https://aqicn.org/data-platform/token/)) |
 | `JELLYFIN_TOKEN` | Jellyfin API key (Dashboard → API Keys) |
+| `VIKUNJA_TOKEN` | Vikunja API token (Settings → API Tokens). nginx does not start when it is unset |
 | `HA_UPSTREAM` | HA base URL that nginx proxies camera snapshots to |
 
 ## Development

@@ -72,6 +72,32 @@ server {
     rewrite ^/lubelogger(/.*)$ $1 break;
     proxy_pass http://lubelogger-service.lubelogger.svc.cluster.local:8080;
   }
+  # Vikunja: reads need a HA token too (personal data); only what the vikunja-* widgets use is reachable
+  location /vikunja/ {
+    auth_request /ha-auth;
+    proxy_set_header Authorization "Bearer ${VIKUNJA_TOKEN}";  # replaces the HA token
+    return 404;
+    location ~ ^/vikunja/(tasks|projects|projects/\d+/views|projects/\d+/views/\d+/tasks)$ {
+      limit_except GET { deny all; }
+      rewrite ^/vikunja(/.*)$ /api/v1$1 break;
+      proxy_pass http://vikunja.vikunja.svc.cluster.local:3456;
+    }
+    location ~ ^/vikunja/projects/\d+/tasks$ {
+      limit_except PUT { deny all; }
+      rewrite ^/vikunja(/.*)$ /api/v1$1 break;
+      proxy_pass http://vikunja.vikunja.svc.cluster.local:3456;
+    }
+    location ~ ^/vikunja/projects/\d+/views/\d+/buckets/\d+/tasks$ {
+      limit_except POST { deny all; }
+      rewrite ^/vikunja(/.*)$ /api/v1$1 break;
+      proxy_pass http://vikunja.vikunja.svc.cluster.local:3456;
+    }
+    location ~ ^/vikunja/tasks/\d+$ {
+      limit_except GET POST DELETE { deny all; }
+      rewrite ^/vikunja(/.*)$ /api/v1$1 break;
+      proxy_pass http://vikunja.vikunja.svc.cluster.local:3456;
+    }
+  }
   location = /ha-auth {
     internal;
     proxy_pass_request_body off;

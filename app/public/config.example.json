@@ -1034,6 +1034,24 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Feladatok",
+      "columns": [
+        {
+          "size": "full",
+          "widgets": [
+            {
+              "type": "vikunja-kanban",
+              "title": "Tábla"
+            },
+            {
+              "type": "vikunja-list",
+              "title": "Minden feladat"
+            }
+          ]
+        }
+      ]
     }
   ],
   "tablet": {

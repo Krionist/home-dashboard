@@ -1220,3 +1220,24 @@ app-car-stats:has(.open) { position: relative; z-index: 30; }
   .car-rec { grid-template-columns: 1fr auto; gap: 4px 12px; }
   .car-rec .chip { justify-self: end; } .car-text { grid-column: 1 / -1; }
 }
+
+/* ---------- vikunja list + kanban ---------- */
+app-vikunja-list, app-vikunja-kanban { container-type: inline-size; }
+.vk-add { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 8px; margin-bottom: 10px; } .vk-add select { max-width: 160px; }
+.vk-add :is(input, select), .vk-col input { min-width: 0; min-height: 38px; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 8px; font: inherit; color-scheme: dark; }
+.vk-add :is(input, select):focus-visible, .vk-col input:focus-visible, .vk-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.vk-add button:disabled { opacity: .4; }
+.vk-open { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.vk-open small { display: block; font: 11px var(--mono); color: var(--muted); } .vk-open b { font-weight: inherit; }
+.vk-task.late b { color: var(--bad); } .vk-task.today b { color: var(--accent); }
+.vk-board { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+.vk-col { flex: 1 0 210px; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+.vk-col.over { border-color: var(--accent); background: var(--accent-dim); }
+.vk-col h3 { margin: 0; font: 12px var(--mono); } .vk-col form { margin-top: auto; } .vk-col input { width: 100%; }
+.vk-task { display: flex; align-items: center; gap: 6px; padding: 8px 4px 8px 10px; background: var(--card-solid); border: 1px solid var(--line-hi); border-radius: 9px; }
+.vk-task.done .vk-open { color: var(--muted); text-decoration: line-through; }
+.vk-task.dragged { position: relative; z-index: 5; box-shadow: 0 8px 24px #000a; border-color: var(--accent); }
+.vk-grip { flex: none; padding: 8px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.vk-dlg { width: min(560px, calc(100vw - 24px)); } .vk-dlg .car-form { margin: 12px 0 0; padding: 0; border: 0; } .vk-dlg a { color: var(--accent); }
+.vk-dlg .car-form :is(input, select) { color-scheme: dark; } .vk-del { color: var(--bad); }
+@container (max-width: 520px) { .vk-add { grid-template-columns: 1fr 1fr; } .vk-add input[name=title] { grid-column: 1 / -1; } .vk-add select { max-width: none; } .vk-add button { grid-column: 1 / -1; } }
