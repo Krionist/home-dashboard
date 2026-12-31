@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { EditService, PageKey } from './edit.service';
 import { Page, Widget } from './config';
+import { needsSetup, STARTERS } from './starters';
 import { BookmarksWidget } from './widgets/bookmarks';
 import { CalendarWidget } from './widgets/calendar';
 import { CameraWidget } from './widgets/camera';
@@ -41,6 +42,8 @@ import { VikunjaKanbanWidget } from './widgets/vikunja-kanban';
 import { VikunjaListWidget } from './widgets/vikunja-list';
 import { WaqiWidget } from './widgets/waqi';
 import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
+
+const isType = (s: string): s is Widget['type'] => Object.hasOwn(STARTERS, s);
 
 @Component({
   selector: 'app-page',
@@ -123,11 +126,16 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
           @if (ed.on()) {
             @if (adding() === ci) {
               <div class="card wadd">
-                <select #pick>
-                  <option value="">– meglévő widget –</option>
-                  @for (o of ed.catalog(); track $index) { <option [value]="$index">{{ o.label }}</option> }
+                <select #pick (change)="json.value = blank(pick.value)" aria-label="Widget">
+                  <option value="">– válassz widgetet –</option>
+                  <optgroup label="Új widget">
+                    @for (s of starters; track s.type) { <option [value]="s.type">{{ s.title }} · {{ s.type }}{{ s.setup ? ' (kitöltendő)' : '' }}</option> }
+                  </optgroup>
+                  <optgroup label="Már használt, beállításokkal együtt">
+                    @for (o of ed.catalog(); track $index) { <option [value]="$index">{{ o.label }}</option> }
+                  </optgroup>
                 </select>
-                <textarea #json rows="5" placeholder='vagy új widget JSON-ja, pl. {"type": "waqi", "title": "AQI", "lat": 47.3, "lon": 21.5}'></textarea>
+                <textarea #json rows="5" placeholder="vagy a widget JSON-ja" aria-label="Widget JSON"></textarea>
                 @if (addErr()) { <div class="err">{{ addErr() }}</div> }
                 <div class="wadd-btns">
                   <button (click)="add(ci, pick.value, json.value)">Hozzáad</button>
@@ -154,9 +162,17 @@ export class PageComponent {
   }
   readonly addErr = signal('');
 
+  readonly starters = Object.values(STARTERS).map(w => ({ type: w.type, title: ('title' in w && w.title) || (w.type === 'search' ? 'Kereső' : 'Óra és időjárás'), setup: needsSetup(w) }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'hu'));
+
+  // JSON to complete for a new widget that cannot work without its settings
+  blank(pick: string) {
+    return isType(pick) && needsSetup(STARTERS[pick]) ? JSON.stringify(STARTERS[pick], null, 2) : '';
+  }
+
   add(col: number, pick: string, json: string) {
     try {
-      const w = json.trim() ? this.ed.parse(json) : this.ed.catalog()[Number(pick)]?.w;
+      const w = json.trim() ? this.ed.parse(json) : (isType(pick) ? structuredClone(STARTERS[pick]) : this.ed.catalog()[Number(pick)]?.w);
       if (!pick && !json.trim()) throw new Error('válassz widgetet vagy írj JSON-t');
       this.ed.add(this.key(), col, w!);
       this.adding.set(null);

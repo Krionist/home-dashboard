@@ -14,10 +14,13 @@ describe('tab editing', () => {
     ed.start();
   });
 
-  it('adds tabs with unique names and the chosen columns', () => {
-    expect([ed.addPage(['full', 'small']), ed.addPage(['full'])]).toEqual([2, 3]);
-    expect(names()).toEqual(['A', 'B', 'Új tab', 'Új tab 2']);
-    expect(cfg.config()!.pages[2].columns).toEqual([{ size: 'full', widgets: [] }, { size: 'small', widgets: [] }]);
+  it('adds tabs with a name, icon and columns, refusing empty and taken names', () => {
+    expect([ed.addPage(' C ', ['full', 'small'], 'star'), ed.addPage('D', ['full'])]).toEqual([2, 3]);
+    expect(() => ed.addPage('A', ['full'])).toThrow('A');
+    expect(() => ed.addPage(' ', ['full'])).toThrow();
+    expect(names()).toEqual(['A', 'B', 'C', 'D']);
+    expect(cfg.config()!.pages[2]).toEqual({ name: 'C', icon: 'star', columns: [{ size: 'full', widgets: [] }, { size: 'small', widgets: [] }] });
+    expect(cfg.config()!.pages[3]).not.toHaveProperty('icon');
   });
 
   it('renames, refusing empty and taken names', () => {

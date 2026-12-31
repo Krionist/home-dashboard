@@ -1075,8 +1075,8 @@ app-list-editor { display: block; margin: 20px 0 8px; position: relative; z-inde
   border-radius: 14px; background: var(--card-solid); border: 1px solid var(--line-hi); box-shadow: 0 18px 44px -10px #000; }
 .tab-edit .ico-pop button { height: 40px; padding: 0; } .ico-pop .on { color: #000; } .tab-edit .ico-pop .ico-auto { grid-column: 1 / -1; height: 32px; color: var(--muted); }
 .tab-edit { display: flex; align-items: center; gap: 4px; }
-.tab-edit :is(input, select) { background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 7px 8px; font: 12px var(--mono); }
-.tab-edit input { width: 130px; } .tab-edit select { width: 110px; }
+.tab-edit input { background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 7px 8px; font: 12px var(--mono); }
+.tab-edit input { width: 130px; }
 .tab-edit button { border-color: var(--line); padding: 5px 9px; } .tab-edit button:disabled { opacity: .35; }
 @media (max-width: 900px) { .edit-bar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); } }
 .edit-bar {
@@ -1241,3 +1241,21 @@ app-vikunja-list, app-vikunja-kanban { container-type: inline-size; }
 .vk-dlg { width: min(560px, calc(100vw - 24px)); } .vk-dlg .car-form { margin: 12px 0 0; padding: 0; border: 0; } .vk-dlg a { color: var(--accent); }
 .vk-dlg .car-form :is(input, select) { color-scheme: dark; } .vk-del { color: var(--bad); }
 @container (max-width: 520px) { .vk-add { grid-template-columns: 1fr 1fr; } .vk-add input[name=title] { grid-column: 1 / -1; } .vk-add select { max-width: none; } .vk-add button { grid-column: 1 / -1; } }
+
+/* ---------- new tab pop-up ---------- */
+app-new-tab > button { white-space: nowrap; border-color: var(--accent); color: var(--accent); }
+.nt-dlg { width: min(520px, calc(100vw - 24px)); } .nt-dlg form { display: grid; gap: 16px; margin-top: 12px; }
+.nt-dlg fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .nt-dlg legend, .nt-name { padding: 0; font: 11px var(--mono); color: var(--muted); } .nt-dlg legend { margin-bottom: 6px; }
+.nt-name input { display: block; width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; font: 14px var(--sans); }
+.nt-lays { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.nt-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.nt-opt { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line-hi); border-radius: 9px; font: 11px var(--mono); cursor: pointer; }
+.nt-lays .nt-opt { justify-content: flex-start; } .nt-auto { grid-column: 1 / -1; }
+.nt-opt input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.nt-opt:has(:checked) { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.nt-opt:has(:focus-visible), .nt-name input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.nt-opt .nav-ico { width: 20px; height: 20px; flex: none; }
+.nt-cols { display: flex; gap: 3px; width: 54px; height: 26px; flex: none; } .nt-cols i { flex: 1; border: 1px solid currentColor; border-radius: 3px; opacity: .8; } .nt-cols .full { flex: 2.4; }
+.nt-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .nt-end .err { margin: 0 auto 0 0; } .nt-end button:disabled { opacity: .4; }
+/* room to scroll the last widget and its ＋ out from under the edit bar */
+app-root:has(.edit-bar) .grid { padding-bottom: 150px; }

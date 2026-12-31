@@ -7,13 +7,14 @@ import { PageComponent } from './page.component';
 import { Notifications } from './overdue';
 import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
-import { EditService, LAYOUTS } from './edit.service';
+import { EditService } from './edit.service';
+import { NewTab } from './new-tab';
 import { TabIcon, tabIcon, TabIconPicker } from './tab-icon';
 import { TabletSettings } from './tablet-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, Background, Notifications, PageComponent, WeatherAlert, TabIcon, TabIconPicker, TabletSettings],
+  imports: [DatePipe, Background, NewTab, Notifications, PageComponent, WeatherAlert, TabIcon, TabIconPicker, TabletSettings],
   template: `
     @if (k?.ringing()) {
       <!-- live MJPEG straight from HA: the nginx /camera cache is minutes stale -->
@@ -37,11 +38,8 @@ import { TabletSettings } from './tablet-settings';
             <button [disabled]="tab() === 0" (click)="sel.set(ed.movePage(tab(), -1))" aria-label="Tab balra" title="Tab balra">←</button>
             <button [disabled]="tab() === c.pages.length - 1" (click)="sel.set(ed.movePage(tab(), 1))" aria-label="Tab jobbra" title="Tab jobbra">→</button>
             <button class="del" [disabled]="c.pages.length < 2" (click)="ed.removePage(tab())" aria-label="Tab törlése" title="Tab törlése">✕</button>
-            <select #lay (change)="sel.set(ed.addPage(LAYOUTS[+lay.value].sizes)); lay.value = ''" aria-label="Új tab" title="Új tab, oszlopkiosztással">
-              <option value="">＋ Új tab</option>
-              @for (l of LAYOUTS; track l.label) { <option [value]="$index">{{ l.label }}</option> }
-            </select>
           </div>
+          <app-new-tab (added)="sel.set($event)" />
         }
         @if (ed.error()) { <span class="err">{{ ed.error() }}</span> }
         <button class="on" [disabled]="ed.busy()" (click)="ed.save()">Mentés</button>
@@ -88,7 +86,6 @@ export class App {
   readonly ed = inject(EditService);
   readonly sel = signal(0);
   readonly tab = computed(() => Math.max(0, Math.min(this.sel(), (this.cfg.config()?.pages.length ?? 1) - 1))); // deleting or cancelling can shorten the list
-  readonly LAYOUTS = LAYOUTS;
   readonly settings = signal(false);
   readonly navOpen = signal(false); // tablet pill starts collapsed: just ☰ and, if any, the bell with its red count
   readonly tablet = location.pathname.startsWith('/tablet');

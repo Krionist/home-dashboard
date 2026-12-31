@@ -1,3 +1,4 @@
+import { STARTERS } from './starters';
 import type { Brightness, Doorbell } from './kiosk';
 export interface Bang { shortcut: string; url: string }
 export interface Link { title: string; url: string; icon?: string } // icon: dashboard-icons slug override
@@ -54,7 +55,7 @@ export interface Page { name: string; icon?: string; columns: Column[] } // icon
 // weatherAlert: pop-up for storms/hail/downpour/strong wind in the next `hours` of the weather entity's hourly forecast
 export interface Config { haUrl: string; pages: Page[]; weatherAlert?: { entity: string; hours?: number }; tablet?: Page & { brightness?: Brightness; doorbell?: Doorbell } }
 
-const TYPES = ['car', 'car-stats', 'car-km', 'car-log', 'car-todo', 'clock-weather', 'search', 'bookmarks', 'monitor', 'iframe', 'radar', 'rss', 'ha-entities', 'calendar', 'longhorn', 'linkwarden', 'waqi', 'camera', 'climate', 'servers', 'pihole', 'torrent', 'purifier', 'washer', 'ups', 'power', 'ha-button', 'devices', 'network', 'sparky', 'k8s', 'jellyfin', 'lubelogger', 'forecast', 'temp-chart', 'todo-due', 'vikunja-list', 'vikunja-kanban'];
+const TYPES: string[] = Object.keys(STARTERS);
 
 export const isWidget = (w: unknown): w is Widget => TYPES.includes((w as Widget)?.type);
 

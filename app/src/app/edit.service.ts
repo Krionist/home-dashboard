@@ -119,11 +119,11 @@ export class EditService {
   }
 
   // tabs are tracked by name, so names stay unique; returns the index to show
-  addPage(sizes: Column['size'][]): number {
-    const c = structuredClone(this.cfg.config()!);
-    let name = 'Új tab';
-    for (let n = 2; c.pages.some(p => p.name === name); n++) name = `Új tab ${n}`;
-    this.setPages(c, [...c.pages, { name, columns: sizes.map(size => ({ size, widgets: [] })) }]);
+  addPage(raw: string, sizes: Column['size'][], icon?: string): number {
+    const name = raw.trim(), c = structuredClone(this.cfg.config()!);
+    if (!name) throw new Error('Adj nevet a tabnak');
+    if (c.pages.some(p => p.name === name)) throw new Error(`Már van „${name}” nevű tab`);
+    this.setPages(c, [...c.pages, { name, ...(icon ? { icon } : {}), columns: sizes.map(size => ({ size, widgets: [] })) }]);
     return c.pages.length - 1;
   }
 
