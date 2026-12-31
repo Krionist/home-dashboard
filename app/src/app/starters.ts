@@ -45,3 +45,56 @@ export const STARTERS: { [T in Widget['type']]: W<T> } = {
 };
 
 export const needsSetup = (w: Widget) => /""|:0[,}]/.test(JSON.stringify(w));
+
+export type Sketch = 'list' | 'lines' | 'bars' | 'month' | 'board' | 'gauge' | 'map' | 'image' | 'search' | 'clock' | 'nodes' | 'tiles' | 'button' | 'car' | 'form';
+
+// drawing and one-line description in the add pop-up; also complete by type
+export const ABOUT: { [T in Widget['type']]: [Sketch, string] } = {
+  'clock-weather': ['clock', 'Óra, dátum és az aktuális időjárás'],
+  search: ['search', 'Webes keresőmező gyorsparancsokkal'],
+  bookmarks: ['tiles', 'Linkek csoportokban, ikonokkal'],
+  monitor: ['list', 'Elérhető-e egy weboldal vagy szolgáltatás'],
+  iframe: ['image', 'Bármilyen weboldal beágyazva'],
+  radar: ['map', 'Csapadékradar térképen, animálva'],
+  rss: ['list', 'Hírcsatornák egyben vagy fülekre bontva'],
+  'ha-entities': ['list', 'Home Assistant entitások állapota és kapcsolói'],
+  calendar: ['month', 'Kis havi naptár, csak olvasható'],
+  'calendar-board': ['month', 'Szerkeszthető havi és heti naptár, húzható események'],
+  longhorn: ['gauge', 'Longhorn tárhely és kötetek'],
+  linkwarden: ['list', 'Linkwarden gyűjtemények és friss mentések'],
+  waqi: ['gauge', 'Levegőminőség index a megadott helyen'],
+  camera: ['image', 'Kamerák képe'],
+  climate: ['gauge', 'Klíma, fűtés, termosztát vezérlése'],
+  servers: ['bars', 'Szerverek CPU, memória és lemez terhelése'],
+  pihole: ['gauge', 'Pi-hole reklámszűrés állapota és kapcsolója'],
+  torrent: ['bars', 'qBittorrent sebesség és aktív letöltések'],
+  purifier: ['gauge', 'Légtisztító vezérlése, PM2.5 és szűrő'],
+  washer: ['gauge', 'Mosógép program és hátralévő idő'],
+  ups: ['gauge', 'Szünetmentes táp töltöttség és terhelés'],
+  power: ['gauge', 'Okoskonnektor fogyasztása és kapcsolója'],
+  'ha-button': ['button', 'Gomb, amely megnyitja a Home Assistantot'],
+  devices: ['bars', 'Telefonok, órák, tabletek akkumulátora'],
+  forecast: ['lines', 'Órás és napi időjárás-előrejelzés'],
+  'temp-chart': ['lines', 'Hőmérsékletek 24 órás grafikonon'],
+  'todo-due': ['list', 'Lejárt és közelgő teendők'],
+  sparky: ['gauge', 'Napi kalória és felvitt ételek'],
+  k8s: ['tiles', 'Kubernetes node-ok és hibás podok'],
+  jellyfin: ['image', 'Mi megy most a Jellyfinen'],
+  lubelogger: ['list', 'Esedékes autós emlékeztetők'],
+  car: ['car', 'Az autó rajza és rendszáma'],
+  'car-stats': ['lines', 'Megtett km és költségek grafikonon'],
+  'car-km': ['form', 'Km-óra állás gyors rögzítése'],
+  'car-log': ['form', 'Szerviz, tankolás és egyéb autós bejegyzések'],
+  'car-todo': ['list', 'Az autó teendői, bejegyzéssé alakíthatók'],
+  'vikunja-list': ['list', 'Minden nyitott Vikunja-feladat egy listában'],
+  'vikunja-kanban': ['board', 'Vikunja-projekt oszlopai, húzható feladatokkal'],
+  network: ['nodes', 'Hálózati térkép eszközökkel és állapottal'],
+};
+
+export const titleOf = (w: Widget): string => ('title' in w && w.title) || (w.type === 'search' ? 'Kereső' : w.type === 'clock-weather' ? 'Óra és időjárás' : w.type);
+const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// every word occurs in the title, type or description; case and accents don't matter
+export function finds(w: Widget, query: string): boolean {
+  const hay = fold(`${titleOf(w)} ${w.type} ${ABOUT[w.type][1]}`);
+  return fold(query).split(/\s+/).every(q => hay.includes(q));
+}

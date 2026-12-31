@@ -1285,3 +1285,16 @@ app-calendar-board { display: block; }
 .cb-grip { position: absolute; inset: auto 0 0; height: 9px; cursor: ns-resize; } @media (pointer: coarse) { .cb-grip { height: 14px; } }
 .cb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font: 11px var(--mono); color: var(--muted); } .cb-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
 .vk-dlg .cb-form { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; } .cb-form:disabled { opacity: .75; } .cb-save { margin-top: 14px; }
+
+/* ---------- add-widget pop-up ---------- */
+.wp-dlg { width: min(1080px, calc(100vw - 24px)); height: 760px; max-height: 88vh; overflow: hidden; } .wp-dlg[open] { display: flex; flex-direction: column; gap: 12px; }
+.wp-q, .wp-side textarea { width: 100%; padding: 10px 12px; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 9px; font: 14px var(--sans); } .wp-side textarea { margin-top: 8px; font: 12px var(--mono); }
+.wp-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; flex: 1; min-height: 0; } .wp-list, .wp-side { overflow-y: auto; min-height: 0; } .wp-list { padding: 2px; }
+.wp-dlg h4 { margin: 4px 0 8px; } .wp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.wp-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line-hi); border-radius: 10px; background: var(--card-solid); color: var(--fg); text-align: left; font: 13px var(--sans); }
+.wp-card span { min-width: 0; } .wp-card b { display: block; overflow-wrap: anywhere; } .wp-card small { display: block; margin-top: 2px; font: 11.5px/1.35 var(--sans); color: var(--muted); } .wp-card .wp-setup { color: var(--accent); }
+.wp-card:hover { border-color: var(--muted); } .wp-card.sel { border-color: var(--accent); background: var(--accent-dim); } .wp-card:focus-visible, .wp-q:focus-visible, .wp-side textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sketch { flex: none; width: 58px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .sketch .hi { stroke: var(--accent); }
+.wp-live { zoom: .62; max-height: 620px; overflow: hidden; } .wp-live .grid { display: block; padding: 0 !important; animation: none; } .wp-none { display: grid; justify-items: center; gap: 8px; padding: 28px 0; } .wp-none .sketch { width: 150px; }
+.wp-side details { margin-top: 12px; } .wp-side summary { font: 12px var(--mono); color: var(--muted); cursor: pointer; }
+@media (max-width: 760px) { .wp-body { display: block; overflow-y: auto; } .wp-list, .wp-side { overflow: visible; } .wp-side { padding-top: 12px; border-top: 1px solid var(--line-hi); } .wp-grid { grid-template-columns: 1fr; } }

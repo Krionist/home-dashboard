@@ -1,7 +1,7 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, signal } from '@angular/core';
 import { EditService, PageKey } from './edit.service';
 import { Page, Widget } from './config';
-import { needsSetup, STARTERS } from './starters';
+import { WidgetPicker } from './widget-picker';
 import { BookmarksWidget } from './widgets/bookmarks';
 import { CalendarWidget } from './widgets/calendar';
 import { CalendarBoardWidget } from './widgets/calendar-board';
@@ -44,20 +44,18 @@ import { VikunjaListWidget } from './widgets/vikunja-list';
 import { WaqiWidget } from './widgets/waqi';
 import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 
-const isType = (s: string): s is Widget['type'] => Object.hasOwn(STARTERS, s);
-
 @Component({
   selector: 'app-page',
   imports: [BookmarksWidget, CalendarBoardWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
-    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetIcon],
+    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetIcon, WidgetPicker],
   template: `
     <div class="grid" [style.--cols]="cols()">
       @for (col of page().columns; track $index; let ci = $index) {
         <div class="col" [class.main]="col.size === 'full'">
           @for (w of col.widgets; track $index) {
             <!-- wrapper so the corner icon can sit over the widget's first card -->
-            <div class="wbox" [class.has-ico]="!HAS_ART.includes(w.type)" [class.linked]="w.url && !ed.on()" (click)="open(w, $event)">
-            @if (ed.on()) {
+            <div class="wbox" [class.has-ico]="!HAS_ART.includes(w.type)" [class.linked]="w.url && !editing()" (click)="open(w, $event)">
+            @if (editing()) {
               <div class="wedit">
                 <button (click)="ed.move(key(), ci, $index, -1, 0)" aria-label="Fel">↑</button>
                 <button (click)="ed.move(key(), ci, $index, 1, 0)" aria-label="Le">↓</button>
@@ -125,32 +123,14 @@ const isType = (s: string): s is Widget['type'] => Object.hasOwn(STARTERS, s);
             @if (!HAS_ART.includes(w.type)) { <app-widget-icon [type]="w.type" /> }
             </div>
           }
-          @if (ed.on()) {
-            @if (adding() === ci) {
-              <div class="card wadd">
-                <select #pick (change)="json.value = blank(pick.value)" aria-label="Widget">
-                  <option value="">– válassz widgetet –</option>
-                  <optgroup label="Új widget">
-                    @for (s of starters; track s.type) { <option [value]="s.type">{{ s.title }} · {{ s.type }}{{ s.setup ? ' (kitöltendő)' : '' }}</option> }
-                  </optgroup>
-                  <optgroup label="Már használt, beállításokkal együtt">
-                    @for (o of ed.catalog(); track $index) { <option [value]="$index">{{ o.label }}</option> }
-                  </optgroup>
-                </select>
-                <textarea #json rows="5" placeholder="vagy a widget JSON-ja" aria-label="Widget JSON"></textarea>
-                @if (addErr()) { <div class="err">{{ addErr() }}</div> }
-                <div class="wadd-btns">
-                  <button (click)="add(ci, pick.value, json.value)">Hozzáad</button>
-                  <button (click)="adding.set(null)">Mégse</button>
-                </div>
-              </div>
-            } @else {
-              <button class="wadd-open" (click)="adding.set(ci); addErr.set('')">＋ Widget</button>
-            }
+          @if (editing()) {
+            <button class="wadd-open" (click)="adding.set(ci)">＋ Widget</button>
           }
         </div>
       }
-    </div>`,
+    </div>
+    @if (editing() && adding() !== null) { <app-widget-picker [preview]="live" (done)="add($event)" /> }
+    <ng-template #live let-w><app-page [page]="single(w)" [key]="key()" preview /></ng-template>`,
 })
 export class PageComponent {
   readonly page = input.required<Page>();
@@ -162,25 +142,14 @@ export class PageComponent {
     if (w.url && !this.ed.on() && !(e.target as Element).closest('a, button, input, select, textarea, label, svg.dev'))
       window.open(w.url, '_blank', 'noopener');
   }
-  readonly addErr = signal('');
+  readonly preview = input(false, { transform: booleanAttribute }); // drawn inside the add pop-up: no edit controls
+  readonly editing = computed(() => this.ed.on() && !this.preview());
+  readonly single = (w: Widget): Page => ({ name: '', columns: [{ size: 'full', widgets: [w] }] });
 
-  readonly starters = Object.values(STARTERS).map(w => ({ type: w.type, title: ('title' in w && w.title) || (w.type === 'search' ? 'Kereső' : 'Óra és időjárás'), setup: needsSetup(w) }))
-    .sort((a, b) => a.title.localeCompare(b.title, 'hu'));
-
-  // JSON to complete for a new widget that cannot work without its settings
-  blank(pick: string) {
-    return isType(pick) && needsSetup(STARTERS[pick]) ? JSON.stringify(STARTERS[pick], null, 2) : '';
-  }
-
-  add(col: number, pick: string, json: string) {
-    try {
-      const w = json.trim() ? this.ed.parse(json) : (isType(pick) ? structuredClone(STARTERS[pick]) : this.ed.catalog()[Number(pick)]?.w);
-      if (!pick && !json.trim()) throw new Error('válassz widgetet vagy írj JSON-t');
-      this.ed.add(this.key(), col, w!);
-      this.adding.set(null);
-    } catch (e) {
-      this.addErr.set(e instanceof Error ? e.message : String(e));
-    }
+  add(w: Widget | null) {
+    const col = this.adding();
+    this.adding.set(null);
+    if (w && col !== null) this.ed.add(this.key(), col, w);
   }
   openList(id: string) {
     this.ed.listOpen.update(v => (v === id ? '' : id));
