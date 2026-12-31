@@ -10,7 +10,7 @@ export type TabIconName = keyof typeof TAB_ICONS;
 // the chosen icon, else (none or a typo in the config) a guess from the name
 export function tabIcon(p: { name: string; icon?: string }): TabIconName {
   if (p.icon && Object.hasOwn(TAB_ICONS, p.icon)) return p.icon as TabIconName;
-  return /home|főoldal/i.test(p.name) ? 'home' : /servic|szolg/i.test(p.name) ? 'services' : /autó|prius|^car$/i.test(p.name) ? 'car' : /feladat|teendő|tasks?\b|to-?do/i.test(p.name) ? 'tasks' : 'grid';
+  return /home|főoldal/i.test(p.name) ? 'home' : /servic|szolg/i.test(p.name) ? 'services' : /autó|prius|^car$/i.test(p.name) ? 'car' : /feladat|teendő|tasks?\b|to-?do/i.test(p.name) ? 'tasks' : /calend|naptár/i.test(p.name) ? 'calendar' : /news|hírek/i.test(p.name) ? 'news' : 'grid';
 }
 
 @Component({

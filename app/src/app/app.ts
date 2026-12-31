@@ -9,12 +9,13 @@ import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
 import { EditService } from './edit.service';
 import { NewTab } from './new-tab';
-import { TabIcon, tabIcon, TabIconPicker } from './tab-icon';
+import { TabBar } from './tab-bar';
+import { tabIcon, TabIconPicker } from './tab-icon';
 import { TabletSettings } from './tablet-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, Background, NewTab, Notifications, PageComponent, WeatherAlert, TabIcon, TabIconPicker, TabletSettings],
+  imports: [DatePipe, Background, NewTab, Notifications, PageComponent, WeatherAlert, TabBar, TabIconPicker, TabletSettings],
   template: `
     @if (k?.ringing()) {
       <!-- live MJPEG straight from HA: the nginx /camera cache is minutes stale -->
@@ -60,15 +61,7 @@ import { TabletSettings } from './tablet-settings';
       @if (settings()) { <app-tablet-settings (close)="settings.set(false)" /> }
     } @else if (cfg.config(); as c) {
       <nav>
-        <div class="seg" [style.--n]="c.pages.length" [style.--i]="tab()">
-          <span class="seg-pill"></span>
-          @for (p of c.pages; track p.name; let i = $index) {
-            <button [class.on]="i === tab()" (click)="sel.set(i)">
-              <app-tab-icon [name]="tabIcon(p)" />
-              {{ p.name }}
-            </button>
-          }
-        </div>
+        <app-tab-bar [pages]="c.pages" [tab]="tab()" (pick)="sel.set($event)" />
         @if (!ha.connected()) { <span class="err">HA offline</span> }
         @if (!ed.on()) { <button class="edit-btn" (click)="ed.start()" aria-label="Szerkesztés" title="Szerkesztés">✏️</button> }
         <app-notify [config]="c" />

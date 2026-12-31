@@ -19,7 +19,7 @@ Everything on the page comes from one `config.json`: tabs, columns and widgets. 
 | `camera` | HA camera snapshots, cached by nginx |
 | `climate` | ACs and thermostats with +/− and mode buttons. Animates only while actually heating or cooling |
 | `purifier` | Air purifier with PM2.5, filter life and preset modes |
-| `washer` | Washing machine: status, program, time left, door and start/pause/stop buttons |
+| `washer` | Washing machine: phase, program, temperature, spin speed, drying, time left, door and start/pause/stop buttons |
 | `ups` | NUT UPS: power flow, battery, load, voltages |
 | `power` | Smart-plug power draw with a 24 h chart |
 | `devices` | Phone and tablet batteries |

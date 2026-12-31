@@ -25,7 +25,7 @@ a { color: inherit; text-decoration: none; transition: color .15s; } a:hover { c
 /* floating pill menu, top centre */
 nav {
   position: fixed; top: 16px; left: 50%; translate: -50%; z-index: 80; display: flex; gap: 4px; align-items: center;
-  max-width: calc(100vw - 24px); padding: 6px; border-radius: 999px;
+  width: max-content; max-width: calc(100vw - 24px); padding: 6px; border-radius: 999px; /* max-content: left: 50% alone would cap it at half the screen */
   background: linear-gradient(180deg, #ffffff0c, #ffffff00), var(--card); border: 1px solid var(--line);
   box-shadow: inset 0 1px 0 #ffffff14, 0 2px 4px #0008, 0 18px 40px -12px #000d; backdrop-filter: blur(20px) saturate(1.4);
 }
@@ -654,13 +654,16 @@ nav button.on { animation: pop .35s ease-out; }
 .plug.lit .bolt { fill: #f5c542; filter: drop-shadow(0 0 3px #f5c542); animation: blink 1.6s ease-in-out infinite; }
 .dev:active { transform: scale(.92); }
 
-/* ---------- page switcher: equal segments, a sliding pill, animated icons ---------- */
-.seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* ---------- page switcher: a sliding pill, animated icons ---------- */
+app-tab-bar { display: flex; align-items: center; min-width: 0; }
+.seg { position: relative; display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; --l: 0px; --r: 0px; mask-image: linear-gradient(90deg, #0000, #000 var(--l), #000 calc(100% - var(--r)), #0000); }
+.seg.cut-l { --l: 28px; } .seg.cut-r { --r: 28px; } .seg button { flex: none; }
+.seg-arrow { flex: none; width: 30px; height: 34px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--fg); font-size: 20px; line-height: 1; } .seg-arrow:disabled { opacity: .25; }
 .seg button { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 18px; border-radius: 999px; white-space: nowrap; background: transparent !important;
   border-color: transparent !important; box-shadow: none !important; color: var(--muted); animation: none; }
 .seg button.on { color: #000; }
-.seg-pill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(100% / var(--n)); border-radius: 999px; background: var(--accent);
-  box-shadow: inset 0 1px 0 #ffffff66, 0 2px 6px -1px #000a, 0 0 18px -6px var(--accent); transform: translateX(calc(var(--i) * 100%)); transition: transform .45s cubic-bezier(.5,1.5,.4,1); }
+.seg-pill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--accent);
+  box-shadow: inset 0 1px 0 #ffffff66, 0 2px 6px -1px #000a, 0 0 18px -6px var(--accent); transition: transform .45s cubic-bezier(.5,1.5,.4,1); }
 .nav-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .nav-ico .smoke { opacity: 0; }
 .on .nav-ico.home .smoke { animation: smoke 2.4s ease-out infinite; }
@@ -725,6 +728,8 @@ button:hover .nav-ico.services .gear { transform: rotate(60deg); }
 .wa-alert.bad { color: var(--bad); border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, transparent); }
 .wa-alert.warn { color: var(--warn); border-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .wa-use b { font-size: 12.5px; }
+.wa-steps { display: flex; gap: 4px; margin: 12px 0 0; padding: 0; list-style: none; } .wa-steps li { flex: 1 1 auto; padding-top: 5px; border-top: 3px solid #ffffff14; font: 9.5px var(--mono); text-align: center; color: var(--muted); }
+.wa-steps .done { border-color: color-mix(in srgb, var(--accent) 45%, transparent); } .wa-steps .now { border-color: var(--accent); color: var(--accent); }
 .wa-bar { height: 3px; margin-top: 10px; border-radius: 3px; background: #ffffff12; overflow: hidden; }
 .wa-bar i { display: block; height: 100%; background: var(--accent); transition: width 1s; }
 .pu-modes button:disabled { opacity: .35; }
@@ -1298,3 +1303,7 @@ app-calendar-board { display: block; }
 .wp-live { zoom: .62; max-height: 620px; overflow: hidden; } .wp-live .grid { display: block; padding: 0 !important; animation: none; } .wp-none { display: grid; justify-items: center; gap: 8px; padding: 28px 0; } .wp-none .sketch { width: 150px; }
 .wp-side details { margin-top: 12px; } .wp-side summary { font: 12px var(--mono); color: var(--muted); cursor: pointer; }
 @media (max-width: 760px) { .wp-body { display: block; overflow-y: auto; } .wp-list, .wp-side { overflow: visible; } .wp-side { padding-top: 12px; border-top: 1px solid var(--line-hi); } .wp-grid { grid-template-columns: 1fr; } }
+
+/* washer in a narrow column: values stay on one line and wrap as a whole; the step names go, the status line has the current one */
+app-washer .ph-stats { flex-wrap: wrap; } app-washer .ph-stats b, app-washer .ph-stats small { white-space: nowrap; }
+.wa-steps { container-type: inline-size; } @container (max-width: 330px) { .wa-steps li { font-size: 0; padding-top: 0; } }

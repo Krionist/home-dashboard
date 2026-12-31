@@ -69,7 +69,7 @@ export const ABOUT: { [T in Widget['type']]: [Sketch, string] } = {
   pihole: ['gauge', 'Pi-hole reklámszűrés állapota és kapcsolója'],
   torrent: ['bars', 'qBittorrent sebesség és aktív letöltések'],
   purifier: ['gauge', 'Légtisztító vezérlése, PM2.5 és szűrő'],
-  washer: ['gauge', 'Mosógép program és hátralévő idő'],
+  washer: ['gauge', 'Mosógép programja, fázisa, hőfoka és hátralévő ideje'],
   ups: ['gauge', 'Szünetmentes táp töltöttség és terhelés'],
   power: ['gauge', 'Okoskonnektor fogyasztása és kapcsolója'],
   'ha-button': ['button', 'Gomb, amely megnyitja a Home Assistantot'],

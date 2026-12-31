@@ -27,7 +27,7 @@ export type Widget = { compact?: boolean; url?: string } & (
   | { type: 'pihole'; title: string; switch: string; status: string; domains: string; ads: string; percent: string }
   | { type: 'torrent'; title: string; status: string; active: string; down: string; up: string; alt?: string }
   | { type: 'purifier'; title: string; fan: string; pm25: string; filter: string }
-  | { type: 'washer'; title: string; status: string; program: string; remaining: string; total: string; door: string; start: string; pause: string; stop: string; error?: string; phase?: string; detergent?: string; softener?: string; energy?: string; water?: string; dailyEnergy?: string; dailyWater?: string; estimate?: string }
+  | { type: 'washer'; title: string; status: string; program: string; remaining: string; total: string; door: string; start: string; pause: string; stop: string; error?: string; phase?: string; detergent?: string; softener?: string; energy?: string; water?: string; dailyEnergy?: string; dailyWater?: string; estimate?: string; temperature?: string; spin?: string; dry?: string } // the last three are guessed from `status`
   | { type: 'ups'; title: string; status: string; charge: string; load: string; input: string; output: string }
   | { type: 'power'; title: string; switch: string; power: string; current: string; voltage: string; energy: string }
   | { type: 'ha-button'; title?: string; url?: string } // url defaults to haUrl
