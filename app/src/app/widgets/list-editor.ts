@@ -28,11 +28,11 @@ export function options(type: ListWidget['type'], e: HassEntities, used: string[
     .map(id => ({ id, name: e[id].attributes['friendly_name'] ?? id }));
 }
 
-// add/remove/reorder the items of a list widget, shown under the edit buttons
+// add/remove/reorder the items of a list widget, part of the widget editor
 @Component({
   selector: 'app-list-editor',
   template: `
-    <div class="card wadd">
+    <div class="wadd">
       @for (it of items(); track it.id; let n = $index) {
         <div class="wlist-row">
           <span>{{ it.name }}<small class="muted">{{ it.id }}</small></span>
@@ -91,6 +91,6 @@ export class ListEditor {
   }
 
   private change(fn: (list: unknown[]) => void) {
-    this.ed.editList(this.key(), this.col(), this.i(), fn);
+    this.ed.editWidget(this.key(), this.col(), this.i(), w => { fn(w.type === 'devices' ? w.devices : (w as W<'climate'>).entities); });
   }
 }

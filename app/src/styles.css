@@ -517,11 +517,59 @@ app-holiday-decor > *, app-fireworks canvas { position: absolute; inset: 0; widt
 .ny-pill { position: fixed; right: 18px; bottom: 18px; z-index: 85; padding: 10px 16px; border-radius: 999px; pointer-events: none; background: var(--card-solid); border: 1px solid var(--accent); box-shadow: 0 12px 32px -8px #000; }
 .ny-pill b { margin-left: 6px; color: var(--accent); font: 600 15px var(--mono); font-variant-numeric: tabular-nums; }
 body:has(.wx-alert) .ny-pill { bottom: 96px; } body.tablet .ny-pill { font-size: 20px; } body.tablet .ny-pill b { font-size: 22px; }
-.ny { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: #05060cd9; }
-.ny-num { font: 200 min(38vw, 60vh)/1 var(--mono); letter-spacing: -.05em; font-variant-numeric: tabular-nums; animation: ny-pop .9s cubic-bezier(.2,.7,.2,1); }
-.ny-num.last { color: var(--accent); font-weight: 600; } @keyframes ny-pop { from { transform: scale(1.35); opacity: 0; } }
-.ny-happy { position: relative; text-align: center; font: 500 min(7vw, 72px)/1.3 var(--sans); text-shadow: 0 4px 30px #000; animation: ny-pop 1.2s cubic-bezier(.2,.7,.2,1); }
-.ny-happy b { display: block; color: var(--accent); font: 600 min(24vw, 45vh)/1 var(--mono); letter-spacing: -.05em; }
+/* running light border: ::before = the line, ::after = its glow */
+@property --ny-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ny-frame { --w: 3px; --r: 26px; --spin: 6s; } .ny-frame.hot { --w: 5px; --spin: 2s; }
+.ny-frame::before, .ny-frame::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; padding: var(--w); border-radius: var(--r); pointer-events: none;
+  background: conic-gradient(from var(--ny-a), #ffd76a, #ff5fa2, #7a5cff, #35d0ff, #ffd76a00 55%, #ffd76a00 60%, #fff6d0, #ffd76a);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: ny-spin var(--spin) linear infinite;
+}
+.ny-frame::after { --f: calc(var(--w) * 8); padding: 0; opacity: .45; mask: linear-gradient(#000, #0000 var(--f), #0000 calc(100% - var(--f)), #000), linear-gradient(90deg, #000, #0000 var(--f), #0000 calc(100% - var(--f)), #000); }
+@keyframes ny-spin { to { --ny-a: 360deg; } }
+.ny-hero {
+  position: relative; display: grid; justify-items: center; gap: clamp(8px, 1.4vw, 18px); overflow: hidden; margin-bottom: 22px; padding: clamp(26px, 2.6vw, 38px); border-radius: 26px;
+  background: radial-gradient(60% 120% at 50% 110%, #ffb84a30, transparent 70%), radial-gradient(50% 110% at 10% 0, #7a5cff38, transparent 70%), radial-gradient(50% 110% at 90% 0, #ff5fa22e, transparent 70%), #090a14e6;
+  box-shadow: 0 24px 60px -20px #000; animation: ny-in .9s cubic-bezier(.2,.7,.2,1);
+}
+@keyframes ny-in { from { transform: translateY(-30px) scale(.94); opacity: 0; } }
+.ny-hero > div { position: relative; z-index: 2; }
+.ny-top { display: flex; align-items: center; gap: .5em; font: 600 clamp(20px, 2.6vw, 38px)/1 var(--mono); }
+.ny-top span { color: var(--muted); } .ny-top b { color: var(--accent); text-shadow: 0 0 24px var(--accent); }
+.ny-top i { font-style: normal; animation: ny-nudge 1s ease-in-out infinite; } @keyframes ny-nudge { 50% { transform: translateX(6px); } }
+.ny-time { display: flex; gap: clamp(12px, 2.4vw, 40px); perspective: 900px; }
+.ny-time div { display: grid; justify-items: center; gap: 8px; } .ny-time span { display: flex; gap: clamp(3px, .5vw, 8px); }
+.ny-time b {
+  display: grid; place-items: center; width: 1.05em; height: 1.3em; border-radius: .14em; font: 600 clamp(34px, 8vw, 118px)/1 var(--mono); color: #fff3cf; text-shadow: 0 0 .25em #ffb84a90;
+  background: linear-gradient(#ffffff1f 49.5%, #0008 49.5%, #0008 50.5%, #ffffff0d 50.5%), #12142499; border: 1px solid #ffffff26; animation: ny-flip .5s cubic-bezier(.3,1.5,.5,1);
+}
+@keyframes ny-flip { from { transform: rotateX(90deg); opacity: 0; } }
+.ny-time small { color: var(--muted); font: 600 clamp(11px, 1.1vw, 16px) var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.ny-hero.hot .ny-time { animation: ny-beat 1s ease-in-out infinite; } @keyframes ny-beat { 15% { transform: scale(1.025); } 40% { transform: none; } }
+.ny-bar { width: min(100%, 900px); height: 6px; border-radius: 6px; background: #ffffff1a; }
+.ny-bar i { position: relative; display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #7a5cff, #ff5fa2, #ffd76a); }
+.ny-bar i::after { content: ''; position: absolute; right: -6px; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #fff6d0; box-shadow: 0 0 18px 5px #ffb84a; }
+.ny { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: #05060ce0; } .ny.ny-frame { --w: 6px; --r: 0px; } .ny.hot { --w: 9px; }
+.ny > .ny-num, .ny > .ny-ring, .ny > .ny-wave { grid-area: 1 / 1; }
+.ny-ring { width: min(84vw, 84vh); rotate: -90deg; fill: none; stroke: #ffffff14; stroke-width: 1.5; overflow: visible; }
+.ny-ring .run { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 60; transition: stroke-dashoffset 1s linear; filter: drop-shadow(0 0 3px var(--accent)); }
+.ny-num { font: 200 min(38vw, 42vh)/1 var(--mono); letter-spacing: -.05em; font-variant-numeric: tabular-nums; animation: ny-pop .9s cubic-bezier(.2,.7,.2,1); }
+.ny-num.last { color: var(--accent); font-weight: 600; text-shadow: 0 0 .2em var(--accent); } @keyframes ny-pop { from { transform: scale(1.6); opacity: 0; } }
+.ny-wave { width: min(84vw, 84vh); aspect-ratio: 1; border-radius: 50%; border: 5px solid var(--accent); opacity: 0; animation: ny-wave .95s ease-out; } .ny-wave.late { animation-delay: .25s; }
+@keyframes ny-wave { from { transform: scale(.3); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+.ny > .ny-happy { grid-area: 1 / 1; } .ny-happy { position: relative; z-index: 2; text-align: center; }
+.ny-happy b { display: flex; justify-content: center; color: #ffd76a; font: 600 min(24vw, 45vh)/1.1 var(--mono); filter: drop-shadow(0 0 26px #ffb84aa0); animation: ny-glow 2.4s ease-in-out 2s infinite; }
+@keyframes ny-glow { 50% { filter: drop-shadow(0 0 54px #ff5fa2); } }
+.ny-happy span { position: relative; display: block; height: 1.1em; overflow: hidden; } .ny-happy span i { display: block; font-style: normal; }
+/* the old digit falls out while the new one drops in; without animation only the new one is there */
+.ny-happy .old { position: absolute; inset: 0; transform: translateY(110%); animation: ny-old 1.5s cubic-bezier(.6,-.3,.3,1.2) .3s backwards; } .ny-happy .roll i:first-child { animation: ny-new 1.5s cubic-bezier(.6,-.3,.3,1.2) .3s backwards; }
+@keyframes ny-old { from { transform: none; } } @keyframes ny-new { from { transform: translateY(-110%); } }
+.ny-happy em { display: block; font: 600 min(7vw, 72px)/1.3 var(--sans); text-shadow: 0 4px 30px #000; animation: ny-pop 1s cubic-bezier(.2,.7,.2,1) 1.6s backwards; }
+.ny-conf { position: absolute; top: -30px; border-radius: 2px; animation: ny-fall linear infinite; }
+@keyframes ny-fall { to { transform: translate(var(--dx), calc(100vh + 60px)) rotate3d(1, .6, .3, 1080deg); } }
+.ny-flash { position: absolute; inset: 0; z-index: 4; background: #fff8e0; opacity: 0; pointer-events: none; animation: ny-flash 1.1s ease-out; } @keyframes ny-flash { from { opacity: 1; } }
+body.eco .ny-hero app-fireworks { display: none; }
+@media (prefers-reduced-motion: reduce) { .ny-frame::before { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .bg * { animation: none !important; } }
 
 /* ---------- page / tab transitions ---------- */
@@ -1075,13 +1123,13 @@ body.tablet .wx-a { font-size: 22px; } body.tablet .wx-a span { font-size: 38px;
 .chk:active { background: var(--ok); border-color: var(--ok); }
 
 /* edit mode: per-widget toolbar, add panel, sticky save bar */
-.wbox > .wedit { display: flex; flex-direction: row; gap: 4px; justify-content: flex-end; margin-bottom: -14px; position: relative; z-index: 5; }
+.wbox > .wedit { display: flex; flex-flow: row wrap; gap: 4px; justify-content: flex-end; margin-bottom: -14px; position: relative; z-index: 5; }
 .wedit button { width: 34px; height: 30px; padding: 0; font-size: 15px; }
 .wedit .del { color: var(--bad); border-color: var(--bad); }
-.wbox:has(.wedit) > :not(.wedit, app-list-editor) { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 26px; }
+.wbox:has(.wedit) > :not(.wedit, app-widget-editor) { outline: 1px dashed var(--accent); outline-offset: 4px; border-radius: 26px; }
 .wadd { display: flex; flex-direction: column; gap: 10px; }
 .wadd select, .wadd textarea { width: 100%; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 8px; font: 12px var(--mono); }
-app-list-editor { display: block; margin: 20px 0 8px; position: relative; z-index: 4; }
+app-widget-editor { display: block; margin: 20px 0 8px; position: relative; z-index: 4; }
 .wadd input { width: 100%; background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 8px; font: 12px var(--mono); }
 .wlist-row { display: flex; align-items: center; gap: 6px; }
 .wlist-row span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -1089,6 +1137,10 @@ app-list-editor { display: block; margin: 20px 0 8px; position: relative; z-inde
 .wlist-row button { width: 30px; height: 30px; padding: 0; }
 .wlist-row .del { color: var(--bad); border-color: var(--bad); }
 .wadd .wlist-row select { width: auto; }
+.wform { display: flex; flex-direction: column; gap: 8px; } .wform:empty { display: none; } .wform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.wlist-row .wrow-open { flex: 1; width: auto; min-width: 0; padding: 0 8px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wrow-body { display: flex; flex-direction: column; gap: 12px; padding-left: 10px; border-left: 2px solid var(--accent); }
+.wadd summary { cursor: pointer; color: var(--muted); font: 12px var(--mono); } .wadd details textarea { margin: 8px 0; }
 .wadd-btns { display: flex; gap: 8px; }
 .wadd-open { border-style: dashed; padding: 14px; }
 .ico-pick { position: relative; display: flex; color: var(--fg); } .ico-pick button { display: grid; place-items: center; color: inherit; }

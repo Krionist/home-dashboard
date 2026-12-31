@@ -48,7 +48,7 @@ Any widget can take `"url"`: tapping it outside its own buttons opens that page.
 
 ## Editing
 
-✏️ (nav, or the button under the tablet page) turns on edit mode: move (↑↓←→) or remove (✕) widgets, and add one per column, either a copy of any widget already in the config or raw JSON. The bar at the bottom renames, reorders, deletes and adds tabs and picks their icon and column layout (with fewer columns, the widgets of the dropped ones move to the bottom of the last). Saving PUTs `config.json` to the sidecar, which accepts it only with a token Home Assistant accepts and writes it to the Longhorn PVC (previous version kept as `config.json.bak`). The ConfigMap only seeds the PVC on first start.
+✏️ (nav, or the button under the tablet page) turns on edit mode: move (↑↓←→), set up (✎) or remove (✕) widgets, and add one per column, either a copy of any widget already in the config or raw JSON. ✎ edits the title of any widget, the groups and links of `bookmarks`, the feeds, sites and bangs of `rss`, `monitor` and `search`, the items of `ha-entities`, `climate` and `devices`, and everything else as JSON (forms: `app/src/app/forms.ts`). The bar at the bottom renames, reorders, deletes and adds tabs and picks their icon and column layout (with fewer columns, the widgets of the dropped ones move to the bottom of the last). Saving PUTs `config.json` to the sidecar, which accepts it only with a token Home Assistant accepts and writes it to the Longhorn PVC (previous version kept as `config.json.bak`). The ConfigMap only seeds the PVC on first start.
 
 ## Tablet (`/tablet`)
 
@@ -56,7 +56,7 @@ Any widget can take `"url"`: tapping it outside its own buttons opens that page.
 
 The background is an animated SVG scene that follows the real weather from HA: season, day/dusk/night, clouds, rain, snow, fog, lightning and wind. To preview a combination, add `?scene=winter,night,snowy` to the URL.
 
-Holidays add to that scene (`app/src/app/holiday.ts`): fireworks for New Year's Eve, New Year's Day and the evening of August 20, tree lights at Christmas (from December 20), Easter eggs, pumpkins and bats, All Saints' candles, hearts, and bunting on March 15, May 1, August 20 and October 23. On December 31 a pill counts down to midnight, the last minute fills the screen, then five minutes of fireworks follow (tap to close); the tablet's night clock waits until 0:30. Preview with `?now=2026-12-31T23:59:30` (any date). In the tablet's eco mode there is no background, so only the countdown and the midnight fireworks show.
+Holidays add to that scene (`app/src/app/holiday.ts`): fireworks for New Year's Eve, New Year's Day and the evening of August 20, tree lights at Christmas (from December 20), Easter eggs, pumpkins and bats, All Saints' candles, hearts, and bunting on March 15, May 1, August 20 and October 23. On December 31 a pill counts down to midnight, in the last two hours it becomes a big animated banner above the widgets, the last minute fills the screen, then five minutes of fireworks follow (tap to close); the tablet's night clock waits until 0:30. Preview with `?now=2026-12-31T23:59:30` (any date). In the tablet's eco mode there is no background, so only the countdown and the midnight fireworks show.
 
 ## Layout
 

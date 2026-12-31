@@ -26,11 +26,13 @@ export function holidayOf(d: Date): Holiday | null {
   return off >= -2 && off <= 1 ? 'easter' : null;
 }
 
-// New Year's Eve: a pill all day, the last minute full screen, then five minutes of greeting
-export type Party = { phase: 'wait'; left: number } | { phase: 'final'; left: number } | { phase: 'happy'; year: number };
+export const NEAR = 7200;
+// New Year's Eve: a pill all day, a big banner in the last two hours, the last minute full screen, then five minutes of greeting
+export type Party = { phase: 'wait'; left: number } | { phase: 'near'; left: number; year: number } | { phase: 'final'; left: number } | { phase: 'happy'; year: number };
 export function partyOf(d: Date): Party | null {
   if (d.getMonth() === 11 && d.getDate() === 31) {
     const left = Math.ceil((new Date(d.getFullYear() + 1, 0, 1).getTime() - d.getTime()) / 1000);
+    if (left <= NEAR && left > 60) return { phase: 'near', left, year: d.getFullYear() + 1 };
     return { phase: left > 60 ? 'wait' : 'final', left };
   }
   return d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() < 5 ? { phase: 'happy', year: d.getFullYear() } : null;

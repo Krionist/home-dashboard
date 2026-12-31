@@ -3,6 +3,7 @@ import { Column, Config, Page, Widget, isWidget } from './config';
 import { ConfigService } from './config.service';
 import { HaService } from './ha.service';
 import { Brightness } from './kiosk';
+import { STARTERS } from './starters';
 
 export type PageKey = number | 'tablet';
 // column layouts offered for a new tab
@@ -25,7 +26,7 @@ export class EditService {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly trash = signal<Widget[]>([]); // removed this session, offered again in the catalog
-  readonly listOpen = signal(''); // "col-index" of the widget whose item list is open
+  readonly listOpen = signal(''); // "col-index" of the widget whose editor is open
   private snapshot: Config | null = null;
 
   start() {
@@ -88,11 +89,11 @@ export class EditService {
     this.change(key, p => p.columns[col].widgets.push(structuredClone(w)));
   }
 
-  // fn mutates the entity list (ha-entities, climate) or device list (devices) of the widget
-  editList(key: PageKey, col: number, i: number, fn: (list: unknown[]) => void) {
+  // fn mutates the widget or returns the one to put in its place
+  editWidget(key: PageKey, col: number, i: number, fn: (w: Widget) => Widget | void) {
     this.change(key, p => {
-      const w = p.columns[col].widgets[i] as { entities?: unknown[]; devices?: unknown[] };
-      fn((w.devices ?? w.entities)!);
+      const ws = p.columns[col].widgets;
+      ws[i] = fn(ws[i]) ?? ws[i];
     });
   }
 
@@ -110,6 +111,9 @@ export class EditService {
   parse(json: string): Widget {
     const w = JSON.parse(json);
     if (!isWidget(w)) throw new Error('ismeretlen widget type');
+    // a missing list would break the whole page when drawn
+    for (const [k, v] of Object.entries(STARTERS[w.type]))
+      if (Array.isArray(v) && !Array.isArray((w as unknown as Record<string, unknown>)[k])) throw new Error(`hiányzó lista: ${k}`);
     return w;
   }
 

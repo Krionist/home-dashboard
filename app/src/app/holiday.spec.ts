@@ -12,7 +12,9 @@ describe('holiday', () => {
   });
   it('counts down to midnight, then greets', () => {
     expect(partyOf(new Date(2026, 11, 30, 23, 59))).toBeNull();
-    expect(partyOf(new Date(2026, 11, 31, 22, 0, 0))).toEqual({ phase: 'wait', left: 7200 });
+    expect(partyOf(new Date(2026, 11, 31, 21, 59, 59))).toEqual({ phase: 'wait', left: 7201 });
+    expect(partyOf(new Date(2026, 11, 31, 22, 0, 0))).toEqual({ phase: 'near', left: 7200, year: 2027 });
+    expect(partyOf(new Date(2026, 11, 31, 23, 58, 59))).toEqual({ phase: 'near', left: 61, year: 2027 });
     expect(partyOf(new Date(2026, 11, 31, 23, 59, 0))).toEqual({ phase: 'final', left: 60 });
     expect(partyOf(new Date(2026, 11, 31, 23, 59, 59, 5))).toEqual({ phase: 'final', left: 1 });
     expect(partyOf(new Date(2027, 0, 1))).toEqual({ phase: 'happy', year: 2027 });

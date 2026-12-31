@@ -30,6 +30,7 @@ export class Fireworks {
         id = requestAnimationFrame(frame);
         const dt = Math.min(.05, (t - last) / 1000), W = el.clientWidth, H = el.clientHeight; // clamped: a hidden tab pauses the frames
         last = t;
+        if (!W) return; // display: none (eco tablet banner)
         if (el.width !== W || el.height !== H) { el.width = W; el.height = H; }
         g.clearRect(0, 0, W, H);
         if ((next -= dt) <= 0) { launch(W, H); next = this.finale() ? .15 + Math.random() * .35 : 1.5 + Math.random() * 3; }

@@ -22,7 +22,6 @@ import { HaEntitiesWidget } from './widgets/ha-entities';
 import { IframeWidget } from './widgets/iframe';
 import { JellyfinWidget } from './widgets/jellyfin';
 import { K8sWidget } from './widgets/k8s';
-import { ListEditor } from './widgets/list-editor';
 import { LinkwardenWidget } from './widgets/linkwarden';
 import { LonghornWidget } from './widgets/longhorn';
 import { LubeloggerWidget } from './widgets/lubelogger';
@@ -42,12 +41,13 @@ import { UpsWidget } from './widgets/ups';
 import { VikunjaKanbanWidget } from './widgets/vikunja-kanban';
 import { VikunjaListWidget } from './widgets/vikunja-list';
 import { WaqiWidget } from './widgets/waqi';
+import { WidgetEditor } from './widgets/widget-editor';
 import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
 
 @Component({
   selector: 'app-page',
-  imports: [BookmarksWidget, CalendarBoardWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
-    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetIcon, WidgetPicker],
+  imports: [BookmarksWidget, CalendarBoardWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget,
+    LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetEditor, WidgetIcon, WidgetPicker],
   template: `
     <div class="grid" [style.--cols]="cols()">
       @for (col of page().columns; track $index; let ci = $index) {
@@ -61,9 +61,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
                 <button (click)="ed.move(key(), ci, $index, 1, 0)" aria-label="Le">↓</button>
                 <button (click)="ed.move(key(), ci, $index, 0, -1)" aria-label="Balra">←</button>
                 <button (click)="ed.move(key(), ci, $index, 0, 1)" aria-label="Jobbra">→</button>
-                @if (LISTS.includes(w.type)) {
-                  <button [class.on]="ed.listOpen() === ci + '-' + $index" (click)="openList(ci + '-' + $index)" aria-label="Elemek szerkesztése" title="Elemek szerkesztése">✎</button>
-                }
+                <button [class.on]="ed.listOpen() === ci + '-' + $index" (click)="openList(ci + '-' + $index)" aria-label="Beállítások" title="Beállítások">✎</button>
                 @if (COMPACT.includes(w.type)) {
                   <button [class.on]="w.compact" (click)="ed.toggle(key(), ci, $index, 'compact')" aria-label="Kompakt" title="Kompakt nézet">◱</button>
                 }
@@ -73,7 +71,7 @@ import { HAS_ART, WidgetIcon } from './widgets/widget-icon';
                 <button class="del" (click)="ed.remove(key(), ci, $index)" aria-label="Törlés">✕</button>
               </div>
               @if (ed.listOpen() === ci + '-' + $index) {
-                <app-list-editor [w]="$any(w)" [key]="key()" [col]="ci" [i]="$index" />
+                <app-widget-editor [w]="w" [key]="key()" [col]="ci" [i]="$index" />
               }
             }
             <!-- keyed by content: a swapped or edited widget is recreated, because widgets load their data on creation -->
@@ -162,7 +160,6 @@ export class PageComponent {
     return s;
   }
   readonly HAS_ART = HAS_ART;
-  readonly LISTS = ['ha-entities', 'climate', 'devices'];
   readonly COMPACT = ['clock-weather', 'waqi', 'forecast', 'temp-chart', 'calendar']; // widgets with a compact variant
   readonly cols = computed(() => this.page().columns.map(c => (c.size === 'small' ? '300px' : 'minmax(0,1fr)')).join(' '));
 }

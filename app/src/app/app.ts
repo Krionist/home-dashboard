@@ -30,6 +30,7 @@ import { TabletSettings } from './tablet-settings';
     } @else {
     @if (!eco()) { <app-bg /> }
     @if (cfg.error() || ha.error()) { <p class="err">{{ cfg.error() }} {{ ha.error() }}</p> }
+    <app-new-year />
     @if (ed.on()) {
       <div class="edit-bar">
         <span>Szerkesztés</span>
@@ -76,7 +77,6 @@ import { TabletSettings } from './tablet-settings';
     } @else if (!cfg.error()) {
       <div class="boot" aria-label="Betöltés"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" pathLength="100" /></svg></div>
     }
-    <app-new-year />
     }`,
 })
 export class App {
