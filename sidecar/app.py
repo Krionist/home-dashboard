@@ -2,6 +2,7 @@
 and uses the guest-token flow (same trick as Glance's reddit widget). GET /r/<sub> -> [{title, link, date}]
 GET /up?url=http://x.lan/ -> 200/503: server-side status check for sites the browser can't probe (CORP same-origin)
 GET/PUT /config.json: the dashboard config on the PVC (seeded from the ConfigMap once); PUT needs a valid HA bearer token
+GET/POST/PUT/DELETE /caldav/events: calendar events, see caldav.py; all need a valid HA bearer token
 GET /ha-auth -> 200/401: the same token check for nginx auth_request (LubeLogger record adds)"""
 import html
 import json
@@ -16,6 +17,8 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from curl_cffi import requests
+
+import caldav
 
 CHALLENGE = re.compile(r'await\(async \w+\s*=>\s*\w+\s*\+\s*\w+\)\("([^"]+)"\)')
 JSC_TOKEN = re.compile(r'name="jsc_token"\s+value="([^"]+)"')
@@ -121,7 +124,41 @@ def save_config(cfg: dict):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.calendar(caldav.create)
+
+    def do_DELETE(self):
+        self.calendar(caldav.delete)
+
+    def calendar(self, fn):
+        """fn None: read the events, else run fn with the JSON body"""
+        u = urllib.parse.urlsplit(self.path)
+        if u.path != '/caldav/events':
+            return self.reply(404, {'error': 'not found'})
+        if not ha_ok(self.headers.get('Authorization', '')):
+            return self.reply(401, {'error': 'HA login required'})
+        try:
+            if fn is None:
+                q = urllib.parse.parse_qs(u.query)
+                return self.reply(200, caldav.events(q.get('from', [''])[0], q.get('to', [''])[0]))
+            n = int(self.headers.get('Content-Length') or 0)
+            if not 0 < n <= 1 << 16:
+                return self.reply(413, {'error': 'bad size'})
+            b = json.loads(self.rfile.read(n))
+            if not isinstance(b, dict):
+                raise ValueError('object expected')
+            fn(b)
+            self.reply(200, {'ok': True})
+        except caldav.DavError as e:
+            self.reply(e.code, {'error': str(e)})
+        except ValueError as e:
+            self.reply(400, {'error': str(e)})
+        except Exception as e:
+            self.reply(502, {'error': f'{type(e).__name__}: {e}'})
+
     def do_PUT(self):
+        if self.path == '/caldav/events':
+            return self.calendar(caldav.update)
         if self.path != '/config.json':
             return self.reply(404, {'error': 'not found'})
         if not ha_ok(self.headers.get('Authorization', '')):
@@ -148,6 +185,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200, json.load(f))
             except (ValueError, OSError) as e:
                 return self.reply(500, {'error': str(e)})
+        if self.path.startswith('/caldav/'):
+            return self.calendar(None)
         if self.path == '/ha-auth':
             ok = ha_ok(self.headers.get('Authorization', ''))
             return self.reply(200 if ok else 401, {'ok': ok})

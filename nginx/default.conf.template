@@ -36,6 +36,11 @@ server {
   location /reddit/ {
     proxy_pass http://127.0.0.1:8082/;  # sidecar container in the same pod
   }
+  # calendar events; the sidecar checks the HA token on every request
+  location /caldav/ {
+    client_max_body_size 64k;
+    proxy_pass http://127.0.0.1:8082;
+  }
   location /longhorn/ {
     proxy_pass http://longhorn-frontend.longhorn-system.svc.cluster.local/;
   }

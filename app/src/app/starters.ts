@@ -12,6 +12,7 @@ export const STARTERS: { [T in Widget['type']]: W<T> } = {
   rss: { type: 'rss', title: 'Hírek', mode: 'merged', feeds: [{ name: '', url: '' }] },
   'ha-entities': { type: 'ha-entities', title: 'Entitások', entities: [] }, // filled with the ✎ list editor
   calendar: { type: 'calendar', title: 'Naptár', entities: [{ id: '', label: '' }] },
+  'calendar-board': { type: 'calendar-board', title: 'Nagy naptár', tasks: true },
   longhorn: { type: 'longhorn', title: 'Longhorn' },
   linkwarden: { type: 'linkwarden', title: 'Linkwarden', entity: '' },
   waqi: { type: 'waqi', title: 'Levegőminőség', lat: 0, lon: 0 },

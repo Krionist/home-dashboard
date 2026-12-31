@@ -3,14 +3,14 @@ import { Component, input, output, signal } from '@angular/core';
 // icons a tab can have; the config stores the key (pages[].icon)
 export const TAB_ICONS = {
   home: 'Ház', services: 'Fogaskerék', grid: 'Rács', car: 'Autó', news: 'Hírek', server: 'Szerver', media: 'Lejátszás', chart: 'Grafikon',
-  calendar: 'Naptár', bulb: 'Lámpa', bolt: 'Energia', camera: 'Kamera', heart: 'Egészség', cart: 'Bevásárlás', tools: 'Szerszám', star: 'Csillag',
+  calendar: 'Naptár', tasks: 'Feladatok', bulb: 'Lámpa', bolt: 'Energia', camera: 'Kamera', heart: 'Egészség', cart: 'Bevásárlás', tools: 'Szerszám', star: 'Csillag',
 } as const;
 export type TabIconName = keyof typeof TAB_ICONS;
 
 // the chosen icon, else (none or a typo in the config) a guess from the name
 export function tabIcon(p: { name: string; icon?: string }): TabIconName {
   if (p.icon && Object.hasOwn(TAB_ICONS, p.icon)) return p.icon as TabIconName;
-  return /home|főoldal/i.test(p.name) ? 'home' : /servic|szolg/i.test(p.name) ? 'services' : /autó|prius|^car$/i.test(p.name) ? 'car' : 'grid';
+  return /home|főoldal/i.test(p.name) ? 'home' : /servic|szolg/i.test(p.name) ? 'services' : /autó|prius|^car$/i.test(p.name) ? 'car' : /feladat|teendő|tasks?\b|to-?do/i.test(p.name) ? 'tasks' : 'grid';
 }
 
 @Component({
@@ -34,6 +34,7 @@ export function tabIcon(p: { name: string; icon?: string }): TabIconName {
         @case ('media') { <rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M10 9v6l5-3z" /> }
         @case ('chart') { <path d="M4 4v16h16" /><path d="M7 15l4-5 3 3 5-7" /> }
         @case ('calendar') { <rect x="4" y="5" width="16" height="15" rx="2" /><path d="M4 10h16M8 3v4M16 3v4" /> }
+        @case ('tasks') { <path d="M4 6.5l1.5 1.5L8.5 5M4 12.5l1.5 1.5 3-3M4 18.5l1.5 1.5 3-3M12 6.5h8M12 12.5h8M12 18.5h8" /> }
         @case ('bulb') { <path d="M9 17c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7zM10 20.5h4" /> }
         @case ('bolt') { <path d="M13 3L5 14h6l-1 7 8-11h-6z" /> }
         @case ('camera') { <path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z" /><circle cx="12" cy="13" r="3.2" /> }

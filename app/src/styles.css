@@ -1259,3 +1259,29 @@ app-new-tab > button { white-space: nowrap; border-color: var(--accent); color: 
 .nt-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .nt-end .err { margin: 0 auto 0 0; } .nt-end button:disabled { opacity: .4; }
 /* room to scroll the last widget and its ＋ out from under the edit bar */
 app-root:has(.edit-bar) .grid { padding-bottom: 150px; }
+
+/* ---------- calendar board ---------- */
+app-calendar-board { display: block; }
+.cb-bar { align-items: center; } .cb-bar b { margin: 0 6px; font: 13px var(--mono); } .cb-views { display: flex; gap: 6px; margin-left: auto; }
+.cb-wd, .cb-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); } .cb-wd { padding-bottom: 4px; font: 11px var(--mono); color: var(--muted); text-align: center; }
+.cb-week { row-gap: 2px; min-height: 124px; border-top: 1px solid var(--line-hi); }
+.cb-cell { grid-row: 1 / -1; border-left: 1px solid var(--line); } .cb-cell:first-child { border-left: 0; } .cb-cell.out .cb-num { opacity: .35; }
+.cb-num { min-width: 26px; height: 24px; margin: 1px; padding: 0 5px; border: 0; border-radius: 7px; background: none; color: var(--fg); font: 12px var(--mono); } .cb-cell.today .cb-num { background: var(--accent); color: #000; }
+.cb-cell:hover, .cb-strip:hover { background: #ffffff08; }
+.cb-ev { position: relative; z-index: 1; min-width: 0; margin: 0 3px; padding: 0 6px; overflow: hidden; border: 0; border-radius: 5px; background: none; color: var(--fg); font: 12px/20px var(--sans); text-align: left; text-overflow: ellipsis; white-space: nowrap;
+  cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; box-shadow: inset 3px 0 var(--c); }
+.cb-ev small { margin-right: 5px; font: 10px var(--mono); color: var(--muted); }
+.cb-ev.bar, .cb-ev.block { background: color-mix(in srgb, var(--c) 34%, #14161a); } .cb-ev.fixed { cursor: pointer; }
+.cb-ev.before { margin-left: 0; border-radius: 0 5px 5px 0; box-shadow: none; } .cb-ev.after { margin-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.cb-ev.drag { z-index: 6; outline: 2px solid var(--accent); cursor: grabbing; } .cb-ev:focus-visible, .cb-num:focus-visible { outline: 2px solid var(--accent); }
+.cb-more { z-index: 1; align-self: start; justify-self: start; margin-left: 3px; padding: 1px 6px; border: 0; background: none; color: var(--accent); font: 11px var(--mono); }
+.cb-scroll { max-height: min(640px, 70vh); overflow-y: auto; border-top: 1px solid var(--line-hi); }
+.cb-top, .cb-hours { display: grid; grid-template-columns: 44px repeat(var(--n), minmax(0, 1fr)); }
+.cb-top { position: sticky; top: 0; z-index: 8; grid-auto-rows: 22px; row-gap: 2px; background: var(--card-solid); border-bottom: 1px solid var(--line-hi); }
+.cb-day { grid-row: 1; text-align: center; font: 11px/22px var(--mono); color: var(--muted); } .cb-day.today { color: var(--accent); } .cb-strip { border-left: 1px solid var(--line); }
+.cb-times { position: relative; } .cb-times span { position: absolute; right: 6px; translate: 0 -50%; font: 10px var(--mono); color: var(--muted); } .cb-times span:first-child { display: none; }
+.cb-col { position: relative; border-left: 1px solid var(--line); background: repeating-linear-gradient(#0000 0 43px, var(--line) 43px 44px); } .cb-col.today { background-color: #ffffff08; }
+.cb-ev.block { position: absolute; margin: 0; padding: 2px 6px 0 8px; line-height: 15px; white-space: normal; overflow-wrap: anywhere; border-right: 1px solid #14161a; } .cb-ev.block small { display: block; margin: 0; color: inherit; opacity: .75; }
+.cb-grip { position: absolute; inset: auto 0 0; height: 9px; cursor: ns-resize; } @media (pointer: coarse) { .cb-grip { height: 14px; } }
+.cb-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font: 11px var(--mono); color: var(--muted); } .cb-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 3px; }
+.vk-dlg .cb-form { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; } .cb-form:disabled { opacity: .75; } .cb-save { margin-top: 14px; }

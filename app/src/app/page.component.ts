@@ -4,6 +4,7 @@ import { Page, Widget } from './config';
 import { needsSetup, STARTERS } from './starters';
 import { BookmarksWidget } from './widgets/bookmarks';
 import { CalendarWidget } from './widgets/calendar';
+import { CalendarBoardWidget } from './widgets/calendar-board';
 import { CameraWidget } from './widgets/camera';
 import { CarWidget } from './widgets/car';
 import { CarKmWidget } from './widgets/car-km';
@@ -47,7 +48,7 @@ const isType = (s: string): s is Widget['type'] => Object.hasOwn(STARTERS, s);
 
 @Component({
   selector: 'app-page',
-  imports: [BookmarksWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
+  imports: [BookmarksWidget, CalendarBoardWidget, CalendarWidget, CameraWidget, CarWidget, CarKmWidget, CarLogWidget, CarStatsWidget, CarTodoWidget, ClimateWidget, ClockWeatherWidget, DevicesWidget, ForecastWidget, HaButtonWidget, HaEntitiesWidget, IframeWidget, RadarWidget, JellyfinWidget, K8sWidget, LinkwardenWidget, ListEditor,
     LonghornWidget, LubeloggerWidget, MonitorWidget, NetworkWidget, PiholeWidget, PowerWidget, PurifierWidget, RssWidget, SearchWidget, ServersWidget, SparkyWidget, TempChartWidget, TodoDueWidget, TorrentWidget, UpsWidget, VikunjaKanbanWidget, VikunjaListWidget, WaqiWidget, WasherWidget, WidgetIcon],
   template: `
     <div class="grid" [style.--cols]="cols()">
@@ -89,6 +90,7 @@ const isType = (s: string): s is Widget['type'] => Object.hasOwn(STARTERS, s);
               @case ('rss') { <app-rss [w]="$any(w)" /> }
               @case ('ha-entities') { <app-ha-entities [w]="$any(w)" /> }
               @case ('calendar') { <app-calendar [w]="$any(w)" /> }
+              @case ('calendar-board') { <app-calendar-board [w]="$any(w)" /> }
               @case ('longhorn') { <app-longhorn [w]="$any(w)" /> }
               @case ('linkwarden') { <app-linkwarden [w]="$any(w)" /> }
               @case ('waqi') { <app-waqi [w]="$any(w)" /> }

@@ -40,6 +40,7 @@ describe('tab editing', () => {
     expect(icon()).toBe('bolt');
     ed.setPageIcon(0);
     expect([icon(), 'icon' in cfg.config()!.pages[0]]).toEqual(['car', false]);
+    expect([tabIcon({ name: 'Feladatok' }), tabIcon({ name: 'Todo' })]).toEqual(['tasks', 'tasks']);
     expect([tabIcon({ name: 'X', icon: 'elgépelt' }), tabIcon({ name: 'X', icon: 'toString' })]).toEqual(['grid', 'grid']);
   });
 

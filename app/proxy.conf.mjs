@@ -26,6 +26,7 @@ const feeds = Object.fromEntries(hosts.map(h => [`/feed/${h}`, {
 export default {
   ...feeds,
   '/reddit': { target: 'http://127.0.0.1:8082', pathRewrite: { '^/reddit': '' } },
+  '/caldav': { target: 'http://127.0.0.1:8082' },
   '/longhorn': { target: 'http://longhorn.lan', changeOrigin: true, pathRewrite: { '^/longhorn': '' } },
   '/camera': { target: haUrl, changeOrigin: true, pathRewrite: { '^/camera': '' } }, // no cache in dev
   '/jellyfin': {

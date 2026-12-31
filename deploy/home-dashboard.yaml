@@ -57,6 +57,10 @@ spec:
           env:
             - name: HA_URL # PUT /config.json is allowed only with a token HA accepts
               value: http://192.168.1.7:8123
+            - name: TZ # for calendar events stored without a time zone
+              value: Europe/Budapest
+          envFrom:
+            - secretRef: { name: home-dashboard-caldav, optional: true } # CALDAV_URL, CALDAV_USER, CALDAV_PASSWORD, CALDAV_IP: calendar-board widget
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: config, mountPath: /seed, readOnly: true }

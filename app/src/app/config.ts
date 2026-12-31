@@ -17,6 +17,8 @@ export type Widget = { compact?: boolean; url?: string } & (
   | { type: 'rss'; title: string; mode: 'merged' | 'tabs'; limit?: number; feeds: Feed[] }
   | { type: 'ha-entities'; title: string; entities: string[]; gauge?: { value: string; max: string; label?: string }; view?: 'tiles'; budgets?: boolean }
   | { type: 'calendar'; title: string; entities: CalSource[] }
+  | { type: 'calendar-board'; title: string; view?: 'month' | 'week'; readonly?: { id: string; label: string; color?: string }[]; tasks?: boolean }
+  // editable CalDAV calendar (sidecar), month/week; readonly = HA calendars to show too, default: all that cannot be written; tasks = Vikunja due dates
   | { type: 'longhorn'; title: string }
   | { type: 'linkwarden'; title: string; entity: string; recent?: number } // HA sensor with links/collections attributes
   | { type: 'waqi'; title: string; lat: number; lon: number }
