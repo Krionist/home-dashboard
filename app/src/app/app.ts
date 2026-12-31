@@ -7,7 +7,8 @@ import { PageComponent } from './page.component';
 import { Notifications } from './overdue';
 import { kiosk } from './kiosk';
 import { WeatherAlert } from './weather-alert';
-import { EditService } from './edit.service';
+import { EditService, layoutOf, LAYOUTS } from './edit.service';
+import { NewYear } from './new-year';
 import { NewTab } from './new-tab';
 import { TabBar } from './tab-bar';
 import { tabIcon, TabIconPicker } from './tab-icon';
@@ -15,7 +16,7 @@ import { TabletSettings } from './tablet-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DatePipe, Background, NewTab, Notifications, PageComponent, WeatherAlert, TabBar, TabIconPicker, TabletSettings],
+  imports: [DatePipe, Background, NewTab, NewYear, Notifications, PageComponent, WeatherAlert, TabBar, TabIconPicker, TabletSettings],
   template: `
     @if (k?.ringing()) {
       <!-- live MJPEG straight from HA: the nginx /camera cache is minutes stale -->
@@ -36,6 +37,10 @@ import { TabletSettings } from './tablet-settings';
           <div class="tab-edit">
             <app-tab-icon-picker [current]="tabIcon(c.pages[tab()])" (pick)="ed.setPageIcon(tab(), $event)" />
             <input #name [value]="c.pages[tab()].name" (change)="ed.renamePage(tab(), name.value); name.value = cfg.config()!.pages[tab()].name" (keydown.enter)="name.blur()" aria-label="Tab neve" title="Tab neve" />
+            <select #lay (change)="ed.setLayout(tab(), LAYOUTS[+lay.value].sizes)" aria-label="Tab elrendezése" title="Tab elrendezése">
+              @if (layoutOf(c.pages[tab()]) < 0) { <option value="-1" selected disabled>egyéni</option> }
+              @for (l of LAYOUTS; track l.label) { <option [value]="$index" [selected]="layoutOf(c.pages[tab()]) === $index">{{ l.label }}</option> }
+            </select>
             <button [disabled]="tab() === 0" (click)="sel.set(ed.movePage(tab(), -1))" aria-label="Tab balra" title="Tab balra">←</button>
             <button [disabled]="tab() === c.pages.length - 1" (click)="sel.set(ed.movePage(tab(), 1))" aria-label="Tab jobbra" title="Tab jobbra">→</button>
             <button class="del" [disabled]="c.pages.length < 2" (click)="ed.removePage(tab())" aria-label="Tab törlése" title="Tab törlése">✕</button>
@@ -71,6 +76,7 @@ import { TabletSettings } from './tablet-settings';
     } @else if (!cfg.error()) {
       <div class="boot" aria-label="Betöltés"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" pathLength="100" /></svg></div>
     }
+    <app-new-year />
     }`,
 })
 export class App {
@@ -91,6 +97,8 @@ export class App {
   readonly eco = computed(() => this.tablet && !!this.cfg.config()?.tablet?.brightness?.eco);
   drift(d: Date) { const m = d.getHours() * 60 + d.getMinutes(); return `${(m * 37) % 61 - 30}px ${(m * 53) % 41 - 20}px`; }
   readonly tabIcon = tabIcon;
+  readonly LAYOUTS = LAYOUTS;
+  readonly layoutOf = layoutOf;
 
   constructor() {
     if (this.tablet) {

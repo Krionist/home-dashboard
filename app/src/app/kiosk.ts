@@ -1,5 +1,6 @@
 import { DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { HaService } from './ha.service';
+import { HolidayClock, staysUp } from './holiday';
 
 // Fully Kiosk Browser injects this object; absent in any other browser
 declare const fully: { setScreenBrightness(v: number): void; turnScreenOn(): void; getScreenBrightness(): number } | undefined;
@@ -13,7 +14,7 @@ export interface Doorbell { event: string; camera: string; seconds?: number }
 
 // /tablet: keep the screen on and dim it while the sun is down
 export function kiosk(brightness: () => Brightness | undefined, doorbell: () => Doorbell | undefined) {
-  const ha = inject(HaService);
+  const ha = inject(HaService), clock = inject(HolidayClock);
   const fk = typeof fully !== 'undefined' ? fully : undefined;
   const now = signal(new Date());
   const tick = setInterval(() => now.set(new Date()), 15_000);
@@ -35,6 +36,7 @@ export function kiosk(brightness: () => Brightness | undefined, doorbell: () => 
   const night = computed(() => {
     if (ringing()) return false;
     if (test()) return true;
+    if (staysUp(clock.now())) return false;
     const n = brightness()?.nightClock ?? { from: 23, to: 6, level: 5 };
     const h = now().getHours();
     return n.from > n.to ? h >= n.from || h < n.to : h >= n.from && h < n.to;

@@ -153,7 +153,7 @@ export function tree() {
       const lx = Math.cos(t) * s * 1.5, ly = Math.sin(t) * s * 1.5, qx = -Math.sin(t) * s * .6, qy = Math.cos(t) * s * .6;
       leaves[k] += `M${f(x)} ${f(y)}q${f(lx / 2 + qx)} ${f(ly / 2 + qy)} ${f(lx)} ${f(ly)}q${f(-lx / 2 - qx)} ${f(-ly / 2 - qy)} ${f(-lx)} ${f(-ly)}`;
     }
-  return { limbs, snow, leaves };
+  return { limbs, snow, leaves, ends };
 }
 
 // grass in front of the trunk base

@@ -2,6 +2,8 @@ import { Component, computed, inject } from '@angular/core';
 import { W } from './config';
 import { ConfigService } from './config.service';
 import { HaService } from './ha.service';
+import { HolidayClock } from './holiday';
+import { HolidayDecor } from './holiday-decor';
 import { falling, grass, litter, palette, stars, terrain, tile, tree, TRUNK, tuft } from './landscape';
 import { sceneOf, sceneOverride } from './scene';
 
@@ -9,6 +11,7 @@ import { sceneOf, sceneOverride } from './scene';
 // Every moving part is its own <svg> layer animated only by transform/opacity, so noise filters and thousands of leaves are painted once.
 @Component({
   selector: 'app-bg',
+  imports: [HolidayDecor],
   template: `
     @let s = scene(); @let p = pal();
     <div class="bg" aria-hidden="true" [style.--wind]="s.wind" [style.--sway.deg]="0.25 + s.wind * 1.2" [style.--sway-dur.s]="8 - s.wind * 5">
@@ -106,6 +109,8 @@ import { sceneOf, sceneOverride } from './scene';
         <path [attr.d]="TUFT" fill="none" [attr.stroke]="p.ground[1]" stroke-width="1.6" stroke-linecap="round" [attr.opacity]="s.season === 'winter' ? .4 : 1" />
       </svg>
 
+      @if (clock.holiday(); as h) { <app-holiday-decor [kind]="h" [day]="s.time === 'day'" [ends]="TREE.ends" /> }
+
       <svg class="mist" viewBox="0 0 2000 1000" preserveAspectRatio="xMidYMid slice" [style.opacity]="s.fog ? 1 : .22">
         <defs>
           <linearGradient id="mist-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0" /><stop offset=".65" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity=".4" /></linearGradient>
@@ -166,6 +171,7 @@ import { sceneOf, sceneOverride } from './scene';
 export class Background {
   private readonly ha = inject(HaService);
   private readonly cfg = inject(ConfigService);
+  readonly clock = inject(HolidayClock);
   readonly LAND = terrain();
   readonly GRASS = grass();
   readonly TUFT = tuft();
@@ -182,7 +188,7 @@ export class Background {
   // compared by value: HA pushes entities constantly, the landscape repaints only when the weather changes
   readonly scene = computed(() => {
     const e = this.ha.entities(), w = e[this.weatherId() ?? ''], sun = e['sun.sun'];
-    return sceneOverride(location.search, sceneOf(w?.state, sun?.state, sun?.attributes['elevation'], w?.attributes['wind_speed'], new Date()));
+    return sceneOverride(location.search, sceneOf(w?.state, sun?.state, sun?.attributes['elevation'], w?.attributes['wind_speed'], this.clock.now()));
   }, { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
   readonly pal = computed(() => palette(this.scene()));
 }

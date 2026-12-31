@@ -13,6 +13,9 @@ export const LAYOUTS: { label: string; sizes: Column['size'][] }[] = [
   { label: 'három egyforma', sizes: ['full', 'full', 'full'] },
 ];
 
+// index in LAYOUTS, -1 for a hand-written one
+export const layoutOf = (p: Page) => LAYOUTS.findIndex(l => l.sizes.join() === p.columns.map(c => c.size).join());
+
 // edit mode works on cfg.config() in place (a fresh clone per change, so signals fire); cancel restores the snapshot
 @Injectable({ providedIn: 'root' })
 export class EditService {
@@ -138,6 +141,16 @@ export class EditService {
 
   setPageIcon(i: number, icon?: string) {
     this.change(i, p => { if (icon) p.icon = icon; else delete p.icon; });
+  }
+
+  // widgets of columns that no longer exist go to the bottom of the last one kept
+  setLayout(i: number, sizes: Column['size'][]) {
+    this.listOpen.set('');
+    this.change(i, p => {
+      const old = p.columns;
+      p.columns = sizes.map((size, n) => ({ ...old[n], size, widgets: old[n]?.widgets ?? [] }));
+      p.columns[sizes.length - 1].widgets.push(...old.slice(sizes.length).flatMap(c => c.widgets));
+    });
   }
 
   movePage(i: number, dx: number): number {

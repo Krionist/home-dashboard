@@ -506,6 +506,22 @@ svg.licon text { font: 600 11px var(--mono); }
 @keyframes twinkle { 50% { opacity: .15; } }
 .bg .flash { background: linear-gradient(#dfe8ff, #dfe8ff00 75%); opacity: 0; animation: flash 9s infinite; }
 @keyframes flash { 0%, 90%, 93%, 100% { opacity: 0; } 91% { opacity: .45; } 92% { opacity: .05; } 92.5% { opacity: .3; } }
+/* holidays */
+app-holiday-decor > *, app-fireworks canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bg .lamp { animation: lamp 3.6s ease-in-out infinite; } @keyframes lamp { 50% { opacity: .3; } }
+.bg .glow { animation: glow 2.3s ease-in-out infinite; } @keyframes glow { 30% { opacity: .7; } 55% { opacity: .95; } 75% { opacity: .6; } }
+.bg .bat, .bg .heart { transform-box: view-box; animation: bat linear infinite; }
+@keyframes bat { from { transform: translate(-80px, var(--y)) scale(var(--s)); } 35% { transform: translate(560px, calc(var(--y) - 70px)) scale(var(--s)); } 70% { transform: translate(1130px, calc(var(--y) + 50px)) scale(var(--s)); } to { transform: translate(1680px, var(--y)) scale(var(--s)); } }
+.bg .heart { animation-name: heart; }
+@keyframes heart { from { transform: translate(var(--x), 1040px) scale(var(--s)); opacity: .9; } to { transform: translate(calc(var(--x) + 60px), -40px) scale(var(--s)); opacity: 0; } }
+.ny-pill { position: fixed; right: 18px; bottom: 18px; z-index: 85; padding: 10px 16px; border-radius: 999px; pointer-events: none; background: var(--card-solid); border: 1px solid var(--accent); box-shadow: 0 12px 32px -8px #000; }
+.ny-pill b { margin-left: 6px; color: var(--accent); font: 600 15px var(--mono); font-variant-numeric: tabular-nums; }
+body:has(.wx-alert) .ny-pill { bottom: 96px; } body.tablet .ny-pill { font-size: 20px; } body.tablet .ny-pill b { font-size: 22px; }
+.ny { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: #05060cd9; }
+.ny-num { font: 200 min(38vw, 60vh)/1 var(--mono); letter-spacing: -.05em; font-variant-numeric: tabular-nums; animation: ny-pop .9s cubic-bezier(.2,.7,.2,1); }
+.ny-num.last { color: var(--accent); font-weight: 600; } @keyframes ny-pop { from { transform: scale(1.35); opacity: 0; } }
+.ny-happy { position: relative; text-align: center; font: 500 min(7vw, 72px)/1.3 var(--sans); text-shadow: 0 4px 30px #000; animation: ny-pop 1.2s cubic-bezier(.2,.7,.2,1); }
+.ny-happy b { display: block; color: var(--accent); font: 600 min(24vw, 45vh)/1 var(--mono); letter-spacing: -.05em; }
 @media (prefers-reduced-motion: reduce) { .bg * { animation: none !important; } }
 
 /* ---------- page / tab transitions ---------- */
@@ -1080,10 +1096,10 @@ app-list-editor { display: block; margin: 20px 0 8px; position: relative; z-inde
   border-radius: 14px; background: var(--card-solid); border: 1px solid var(--line-hi); box-shadow: 0 18px 44px -10px #000; }
 .tab-edit .ico-pop button { height: 40px; padding: 0; } .ico-pop .on { color: #000; } .tab-edit .ico-pop .ico-auto { grid-column: 1 / -1; height: 32px; color: var(--muted); }
 .tab-edit { display: flex; align-items: center; gap: 4px; }
-.tab-edit input { background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 7px 8px; font: 12px var(--mono); }
+.tab-edit input, .tab-edit select { background: var(--card-solid); color: var(--fg); border: 1px solid var(--line-hi); border-radius: 8px; padding: 7px 8px; font: 12px var(--mono); }
 .tab-edit input { width: 130px; }
 .tab-edit button { border-color: var(--line); padding: 5px 9px; } .tab-edit button:disabled { opacity: .35; }
-@media (max-width: 900px) { .edit-bar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); } }
+@media (max-width: 900px) { .edit-bar { flex-wrap: wrap; justify-content: center; width: calc(100vw - 24px); } .tab-edit { flex-wrap: wrap; justify-content: center; } }
 .edit-bar {
   position: fixed; bottom: 18px; left: 50%; translate: -50%; z-index: 95; display: flex; align-items: center; gap: 12px;
   padding: 10px 14px 10px 20px; border-radius: 14px; background: #1a1d24e6; border: 1px solid var(--accent); backdrop-filter: blur(12px);

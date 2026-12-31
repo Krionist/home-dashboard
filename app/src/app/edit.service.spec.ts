@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ConfigService } from './config.service';
-import { EditService } from './edit.service';
+import { EditService, layoutOf } from './edit.service';
 import { tabIcon } from './tab-icon';
 
 describe('tab editing', () => {
@@ -42,6 +42,20 @@ describe('tab editing', () => {
     expect([icon(), 'icon' in cfg.config()!.pages[0]]).toEqual(['car', false]);
     expect([tabIcon({ name: 'Feladatok' }), tabIcon({ name: 'Todo' })]).toEqual(['tasks', 'tasks']);
     expect([tabIcon({ name: 'X', icon: 'elgépelt' }), tabIcon({ name: 'X', icon: 'toString' })]).toEqual(['grid', 'grid']);
+  });
+
+  it('changes the column layout without losing widgets, cancel restores', () => {
+    const cols = () => cfg.config()!.pages[0].columns.map(c => [c.size, ...c.widgets.map(w => w.type)]);
+    ed.setLayout(0, ['small', 'full', 'small']);
+    expect(cols()).toEqual([['small', 'k8s'], ['full'], ['small']]);
+    expect(layoutOf(cfg.config()!.pages[0])).toBe(0);
+    ed.add(0, 1, { type: 'ups' } as never);
+    ed.add(0, 2, { type: 'waqi' } as never);
+    ed.setLayout(0, ['full']);
+    expect(cols()).toEqual([['full', 'k8s', 'ups', 'waqi']]);
+    expect(layoutOf(cfg.config()!.pages[1])).toBe(-1);
+    ed.cancel();
+    expect(cols()).toEqual([['full', 'k8s']]);
   });
 
   it('moves within bounds, deletes all but the last, cancel restores', () => {
